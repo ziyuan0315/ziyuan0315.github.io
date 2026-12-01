@@ -1,0 +1,1080 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>机器人数据质量治理：从自动质检到可追溯的数据准入 | ZI YUAN · 机器人 &amp; AI</title><meta name="author" content="ZI YUAN"><meta name="copyright" content="ZI YUAN"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="机器人数据进入模型训练之前，需要经过质量检查、异常处置、任务标注和数据集筛选。这个过程并不是简单地删除异常文件，而是要判断一条数据在结构、时…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="机器人数据质量治理：从自动质检到可追溯的数据准入">
+<meta property="og:url" content="https://ziyuan0315.github.io/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/index.html">
+<meta property="og:site_name" content="ZI YUAN · 机器人 &amp; AI">
+<meta property="og:description" content="机器人数据进入模型训练之前，需要经过质量检查、异常处置、任务标注和数据集筛选。这个过程并不是简单地删除异常文件，而是要判断一条数据在结构、时…">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://ziyuan0315.github.io/img/ziyuan.jpg">
+<meta property="article:published_time" content="2026-11-28T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T14:37:59.932Z">
+<meta property="article:author" content="ZI YUAN">
+<meta property="article:tag" content="机器人数据">
+<meta property="article:tag" content="数据质量">
+<meta property="article:tag" content="自动质检">
+<meta property="article:tag" content="数据清洗">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://ziyuan0315.github.io/img/ziyuan.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "机器人数据质量治理：从自动质检到可追溯的数据准入",
+  "url": "https://ziyuan0315.github.io/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/",
+  "image": "https://ziyuan0315.github.io/img/ziyuan.jpg",
+  "datePublished": "2026-11-28T02:00:00.000Z",
+  "dateModified": "2026-12-01T14:37:59.932Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "ZI YUAN",
+      "url": "https://ziyuan0315.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://ziyuan0315.github.io/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '机器人数据质量治理：从自动质检到可追溯的数据准入',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/katex/katex.min.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-color: #f6f8fa;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/ziyuan.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">38</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">59</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-book-open"></i><span> 分类</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/Python%E5%9F%BA%E7%A1%80/"><i class="fa-fw fab fa-python"></i><span> Python基础</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%BF%90%E5%8A%A8%E5%AD%A6/"><i class="fa-fw fas fa-robot"></i><span> 机器人运动学</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%BB%BF%E7%9C%9F/"><i class="fa-fw fas fa-cube"></i><span> 机器人仿真</span></a></li><li><a class="site-page child" href="/categories/Linux/"><i class="fa-fw fab fa-linux"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-brain"></i><span> 人工智能</span></a></li><li><a class="site-page child" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-microchip"></i><span> 具身智能</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fa-duotone fa-solid fa-pen"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/banner_sub.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/Sophon.jpg" alt="Logo"><span class="site-name">ZI YUAN · 机器人 &amp; AI</span></a><a class="nav-page-title" href="/"><span class="site-name">机器人数据质量治理：从自动质检到可追溯的数据准入</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-book-open"></i><span> 分类</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/Python%E5%9F%BA%E7%A1%80/"><i class="fa-fw fab fa-python"></i><span> Python基础</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%BF%90%E5%8A%A8%E5%AD%A6/"><i class="fa-fw fas fa-robot"></i><span> 机器人运动学</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%BB%BF%E7%9C%9F/"><i class="fa-fw fas fa-cube"></i><span> 机器人仿真</span></a></li><li><a class="site-page child" href="/categories/Linux/"><i class="fa-fw fab fa-linux"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-brain"></i><span> 人工智能</span></a></li><li><a class="site-page child" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-microchip"></i><span> 具身智能</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fa-duotone fa-solid fa-pen"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">机器人数据质量治理：从自动质检到可追溯的数据准入</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T02:00:00.000Z" title="发表于 2026-11-28 10:00:00">2026-11-28</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T14:37:59.932Z" title="更新于 2026-12-01 22:37:59">2026-12-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/">具身智能</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p><strong>文档类型：</strong> 技术学习笔记<br>
+<strong>主题：</strong> 机器人数据质检、清洗、筛选、标注、评估与版本管理<br>
+<strong>版本：</strong> 1.0</p>
+<h2 id="摘要">摘要</h2>
+<p>机器人数据进入模型训练之前，需要经过质量检查、异常处置、任务标注和数据集筛选。这个过程并不是简单地删除异常文件，而是要判断一条数据在结构、时间、视觉、动作和任务语义上是否可信，并进一步确定它是否适合当前训练目标。</p>
+<p>具身数据的质量问题具有明显的物理语义。相机画面长时间不变，可能意味着视频流冻结，也可能只是机器人正在等待；动作长时间保持不变，可能是控制器卡住，也可能是正常的接触保持；一条轨迹没有完成任务，也不代表它没有训练价值。仅依靠固定阈值或单一成功标签，很容易把正常数据误删，也可能把真正影响训练的错误样本放进数据集。</p>
+<p>因此，机器人数据质量治理需要建立多层判断：先检查数据是否完整、时序是否可信，再判断任务执行结果，最后结合训练目标决定数据如何使用。自动检测负责大规模发现异常候选，人工复核负责解释上下文，清洗决策和版本记录则保证数据处置可追溯。最终还需要通过故障注入和下游模型实验，验证质检规则是否可靠、筛选策略是否真正改善训练结果。</p>
+<h2 id="关键词">关键词</h2>
+<p>机器人数据；数据质量；自动质检；时间同步；动作异常；视觉冻结；数据清洗；人工复核；标注规范；数据版本管理</p>
+<hr>
+<h2 id="1-机器人数据为什么需要质量治理">1. 机器人数据为什么需要质量治理</h2>
+<h3 id="1-1-模型会把错误数据当作监督信号">1.1 模型会把错误数据当作监督信号</h3>
+<p>模仿学习和视觉—语言—动作模型都需要从示范数据中学习观测与动作之间的关系。训练过程通常不会自动知道某一条轨迹是否可信。只要样本通过数据加载、张量转换和前向计算，它就可能参与损失计算。</p>
+<p>这意味着，格式合法并不代表内容正确。例如：</p>
+<ul>
+<li>图像与动作时间错位，模型会学习错误的视觉—动作对应关系；</li>
+<li>关节动作出现异常尖峰，模型可能把瞬时跳变当作正常控制行为；</li>
+<li>夹爪状态与图像中的实际开合相反，模型会学习矛盾的监督映射；</li>
+<li>视频流冻结但时间戳仍在增长，文件和帧数检查可能全部通过；</li>
+<li>一条轨迹只录到任务开头，仍可能被误认为完整示范。</li>
+</ul>
+<p>这些问题不一定会导致训练程序报错。更常见的情况是训练正常运行、损失正常下降，但策略在闭环执行时出现抓取偏移、动作抖动、方向错误或任务失败。</p>
+<p>数据质检的作用，是在模型学习之前识别这些风险，并把检查结果转化为可执行、可追溯的数据处置决策。</p>
+<h3 id="1-2-数据完整性、任务成功与训练适用性是三个不同判断">1.2 数据完整性、任务成功与训练适用性是三个不同判断</h3>
+<p>数据能否用于训练，至少涉及三个层次。它们使用的证据不同，不能用一个标签代替全部判断。</p>
+<table>
+<thead>
+<tr>
+<th>判断层次</th>
+<th>核心问题</th>
+<th>主要证据</th>
+<th>典型结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据完整性</td>
+<td>这条记录是否完整、可信？</td>
+<td>时间戳、帧数、动作范围、视频质量、字段完整性</td>
+<td>通过、异常、待复核</td>
+</tr>
+<tr>
+<td>任务结果</td>
+<td>机器人是否完成了任务？</td>
+<td>环境奖励、任务成功条件、末帧状态、人工判定</td>
+<td>成功、失败、不确定</td>
+</tr>
+<tr>
+<td>训练适用性</td>
+<td>这条数据是否适合当前训练目标？</td>
+<td>任务分布、动作质量、失败类型、指令质量、数据覆盖</td>
+<td>保留、降权、片段使用、排除</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/img/emb02/01-three-level-quality.png" alt="数据质量的三个判断层次"></p>
+<p><em>图 1. 数据完整性、任务结果与训练适用性是三个独立判断层次，应分别使用相应证据。</em></p>
+<p>三层判断之间没有简单的等价关系。</p>
+<p><strong>失败演示不一定是坏数据。</strong> 一条机器人轨迹可能没有完成抓取，但图像清楚、动作连续、时间戳准确，并且完整记录了抓取失败的过程。这条数据在结构上合格，任务结果为失败，是否用于训练则取决于训练目标。</p>
+<p>反过来，一条任务最终成功的轨迹，也可能包含严重的时间错位、动作尖峰或视频冻结。成功结果不能替代数据质量检查。</p>
+<p>PushT 数据提供了一个直观例子。官方数据集中有 206 条人工遥操作 Episode，按环境设定的 95% 目标覆盖率判定，没有一条达到成功线；但这 206 条数据通过了相应的六项质量检查，仍然是该任务公认的训练数据。任务失败并没有让它们失去训练价值。</p>
+<p>同一套材料中还有一份人为注入缺陷的 206 条污染数据集，其中 82 条存在质量问题，清洗后保留 124 条。这里的剔除依据是数据质量，而不是任务成功标签。</p>
+<h3 id="1-3-质检不是追求最高通过率">1.3 质检不是追求最高通过率</h3>
+<p>质检系统的目标不是尽可能多地报警，也不是尽可能多地放行，而是让错误数据被发现、正常数据不过度损失，并且每一次处置都有依据。</p>
+<p>如果规则过松，坏数据进入训练集；如果规则过严，大量正常数据会被送入人工复核甚至直接排除。前者增加训练风险，后者降低数据利用率并增加人工成本。</p>
+<p>因此，质量治理需要同时关注：</p>
+<ul>
+<li>漏检：真正有问题的数据没有被发现；</li>
+<li>误报：正常数据被错误地标记为异常；</li>
+<li>复核成本：自动检测产生多少需要人工判断的候选；</li>
+<li>数据损失：整条 Episode 或局部片段被排除的比例；</li>
+<li>下游收益：筛选后的数据是否改善模型训练和实际任务表现。</li>
+</ul>
+<hr>
+<h2 id="2-机器人数据质量的主要维度">2. 机器人数据质量的主要维度</h2>
+<p>机器人数据的质量检查不能只关注文件是否存在。需要从结构、时间、视觉、动作、语义和数据集分布几个层面建立检查体系。</p>
+<h3 id="2-1-结构完整性">2.1 结构完整性</h3>
+<p>结构完整性是最基础的检查。对于一条 Episode，应当核对时间戳、动作记录、状态记录和视频帧之间的数量关系。</p>
+<p>常见异常包括：</p>
+<ul>
+<li>Episode 只有一两帧，通常意味着采集过早结束或收尾操作异常；</li>
+<li>时间戳数量与动作数量不一致；</li>
+<li>视频实际帧数与元数据记录的帧数不一致；</li>
+<li>某一路相机视频缺失或无法解码；</li>
+<li>State、Action 中存在空数组、非有限数值或维度不符合 Schema；</li>
+<li>元数据声明的 Episode 数量与实际记录数量不一致。</li>
+</ul>
+<p>结构检查可以发现采集、存储和格式转换环节中的问题，但不能判断数据的物理含义是否正确。字段数量相同，也不意味着字段顺序、单位和坐标系一致。</p>
+<h3 id="2-2-时间质量">2.2 时间质量</h3>
+<p>时间质量包括时间戳有效性、采样频率、帧间隔以及多路传感器同步关系。</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>典型异常</th>
+<th>可能原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时间戳有效性</td>
+<td>空值、非有限值、单位错误</td>
+<td>记录程序或格式转换错误</td>
+</tr>
+<tr>
+<td>时间戳单调性</td>
+<td>时间倒退、重复时间戳</td>
+<td>缓冲区乱序、时钟或写入问题</td>
+</tr>
+<tr>
+<td>帧间隔</td>
+<td>局部间隔异常增大</td>
+<td>相机掉帧、传输阻塞</td>
+</tr>
+<tr>
+<td>整体帧率</td>
+<td>中位帧间隔偏离名义值</td>
+<td>系统负载、采集频率配置错误</td>
+</tr>
+<tr>
+<td>多模态同步</td>
+<td>图像、状态、动作对应时刻不一致</td>
+<td>不同传感器采样频率不同、时钟偏移或对齐方法错误</td>
+</tr>
+</tbody>
+</table>
+<p>时间戳单调递增只能说明记录顺序没有倒退，不能证明图像、关节和动作对应同一个物理时刻。多路传感器同步需要单独检查，不能用单调性代替。</p>
+<h3 id="2-3-视觉质量">2.3 视觉质量</h3>
+<p>视觉质量检查关注图像是否能够支持模型理解任务场景。常见问题包括：</p>
+<ul>
+<li>模糊、失焦和运动拖影；</li>
+<li>过曝、欠曝和强反光；</li>
+<li>视频冻结或重复帧；</li>
+<li>相机画面丢失、分辨率异常；</li>
+<li>图像与机器人实际运动不一致；</li>
+<li>相机视野变化导致目标长期不可见。</li>
+</ul>
+<p>清晰度可以使用拉普拉斯方差等指标进行初筛。图像边缘越锐利，拉普拉斯响应通常越明显；模糊图像的边缘响应会减弱。但这一指标受场景纹理、亮度、相机视角和分辨率影响，不能直接使用一个全局阈值覆盖所有相机。</p>
+<h3 id="2-4-动作质量">2.4 动作质量</h3>
+<p>动作质量主要检查动作值是否处于合法范围，以及相邻时间步之间是否存在不合理变化。</p>
+<p>常见检查包括：</p>
+<ul>
+<li>动作维度是否符合当前机器人接口；</li>
+<li>关节、末端或夹爪数值是否越界；</li>
+<li>相邻动作是否出现异常尖峰；</li>
+<li>轨迹是否存在高频抖动；</li>
+<li>是否长时间保持不变；</li>
+<li>动作变化是否与图像和机器人实际运动一致。</li>
+</ul>
+<p>动作变化量必须结合动作空间理解。关节角、末端位置、夹爪开合和速度指令的量纲不同，不能直接把同一个原始数值阈值套在所有维度上。</p>
+<h3 id="2-5-语义与标注质量">2.5 语义与标注质量</h3>
+<p>语义质量检查的是数据记录是否与真实任务含义一致。例如：</p>
+<ul>
+<li>任务指令是否准确描述轨迹；</li>
+<li>State 和 Action 的字段定义是否一致；</li>
+<li>左右臂顺序是否正确；</li>
+<li>夹爪开合方向是否统一；</li>
+<li>坐标系、单位和姿态表示是否符合 Schema；</li>
+<li>成功标签是否与任务判据一致；</li>
+<li>子任务边界是否覆盖真实动作阶段。</li>
+</ul>
+<p>这类问题往往不会触发普通的文件完整性检查，需要结合 Schema、元数据、画面、运动学结果和人工复核。</p>
+<h3 id="2-6-数据集级质量">2.6 数据集级质量</h3>
+<p>单条 Episode 通过检查，不代表整个数据集适合训练。还需要从集合层面检查：</p>
+<ul>
+<li>完全重复与近重复；</li>
+<li>初始状态、物体位置和场景覆盖；</li>
+<li>操作员、机器人本体和采集地点分布；</li>
+<li>成功与失败样本比例；</li>
+<li>不同任务阶段的样本数量；</li>
+<li>Episode 时长分布；</li>
+<li>训练集与验证集之间是否存在近重复泄漏。</li>
+</ul>
+<p>数据集级质量关注的是覆盖范围和代表性，而不是单条轨迹是否平滑。</p>
+<hr>
+<h2 id="3-自动质检：从规则检查到异常候选">3. 自动质检：从规则检查到异常候选</h2>
+<h3 id="3-1-结构、时间戳与帧率检查">3.1 结构、时间戳与帧率检查</h3>
+<p>假设一条 Episode 的时间戳为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>t</mi><mn>0</mn></msub><mo separator="true">,</mo><msub><mi>t</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>t</mi><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">t_0,t_1,\ldots,t_{T-1}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8234em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>相邻帧的时间间隔为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mi>i</mi></msub><mo>=</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\Delta t_i=t_{i+1}-t_i
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">Δ</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8234em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>时间戳严格单调递增要求：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta t_i&gt;0
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">Δ</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></span></p>
+<p>如果名义帧率为 <code>fps</code>，理论采样间隔为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">s</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\Delta t_{\mathrm{nominal}}=\frac{1}{\mathrm{fps}}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">Δ</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">nominal</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2019em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">fps</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>当某个实际间隔明显大于理论间隔时，可以将其视为掉帧候选。若间隔约为名义间隔的整数倍，估计丢失帧数可以写为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>n</mi><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow><mo separator="true">,</mo><mi>i</mi></mrow></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mn>0</mn><mo separator="true">,</mo><mtext> </mtext><mi mathvariant="normal">round</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mi>i</mi></msub></mrow><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow></mfrac><mo fence="true">)</mo></mrow><mo>−</mo><mn>1</mn><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">n_{\mathrm{drop},i}
+=
+\max\left(
+0,\,
+\operatorname{round}
+\left(
+\frac{\Delta t_i}{\Delta t_{\mathrm{nominal}}}
+\right)-1
+\right)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">drop</span></span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mop">max</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm">round</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Δ</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">nominal</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Δ</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
+<p>实际实现中还需要设置容差，避免把正常的调度抖动当作掉帧。除了局部间隔，还应检查整条 Episode 的中位帧间隔是否偏离名义帧率。</p>
+<h3 id="3-2-动作越界与动作突变">3.2 动作越界与动作突变</h3>
+<p>动作越界检查依赖当前机器人接口给出的合法范围。对于第 (d) 个动作维度，可以分别定义下界和上界：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>a</mi><mi>d</mi><mi>min</mi><mo>⁡</mo></msubsup><mo>≤</mo><msub><mi>a</mi><mrow><mi>t</mi><mo separator="true">,</mo><mi>d</mi></mrow></msub><mo>≤</mo><msubsup><mi>a</mi><mi>d</mi><mi>max</mi><mo>⁡</mo></msubsup></mrow><annotation encoding="application/x-tex">a_d^{\min}\leq a_{t,d}\leq a_d^{\max}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1275em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8805em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">i</span><span class="mtight">n</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9221em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9614em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>超出范围的数值应被记录为异常候选。对于动作空间不同的机器人，范围必须来自各自的接口定义或数据分布，不能照搬其他任务的配置。</p>
+<p>动作突变检查关注相邻时间步之间的变化。可以先计算每个维度的绝对差，再取当前时间步的最大变化：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>J</mi><mi>t</mi></msub><mo>=</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>d</mi></munder><mrow><mo fence="true">∣</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>d</mi></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>t</mi><mo separator="true">,</mo><mi>d</mi></mrow></msub><mo fence="true">∣</mo></mrow></mrow><annotation encoding="application/x-tex">J_t=
+\max_d
+\left|
+a_{t+1,d}-a_{t,d}
+\right|
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.5021em;vertical-align:-0.7521em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4306em;"><span style="top:-2.3479em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">max</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7521em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">∣</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">∣</span></span></span></span></span></span></p>
+<p>当 (J_t) 超过标定阈值时，记录动作跳变候选。使用最大维度变化而不是直接对所有维度求平均，可以避免某一个维度的严重异常被其他维度稀释。</p>
+<p>一个最小的实现如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line">dt = np.diff(timestamps)</span><br><span class="line">timestamp_errors = np.flatnonzero(dt &lt;= <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">step = np.<span class="built_in">abs</span>(np.diff(actions, axis=<span class="number">0</span>)).<span class="built_in">max</span>(axis=<span class="number">1</span>)</span><br><span class="line">jump_indices = np.flatnonzero(step &gt; action_threshold)</span><br></pre></td></tr></table></figure>
+<p>这段代码只展示检查核心。真正的质检工具还需要返回 Episode 编号、异常位置、阈值、异常幅度和处置建议，不能只打印一个 True 或 False。</p>
+<h3 id="3-3-图像模糊与清晰度候选">3.3 图像模糊与清晰度候选</h3>
+<p>一种常见的初筛方法是计算灰度图像的拉普拉斯方差：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>S</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>=</mo><mi mathvariant="normal">Var</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><msup><mi mathvariant="normal">∇</mi><mn>2</mn></msup><mi>I</mi><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_{\mathrm{blur}}=
+\operatorname{Var}
+\left(
+\nabla^2 I
+\right)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">blur</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2141em;vertical-align:-0.35em;"></span><span class="mop"><span class="mord mathrm">Var</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span></span></p>
+<p>其中 (I) 为灰度图像，(\nabla^2 I) 表示拉普拉斯响应。一般而言，边缘清晰的图像具有较大的响应方差，模糊图像的响应方差较小。</p>
+<p>但这一指标不是通用的视觉质量评分。腕部相机可能贴近夹爪，画面中大面积区域纹理较少；头部相机则可能拍到桌面、货架和多个物体，边缘数量更多。即使两路相机都清晰，它们的拉普拉斯方差也可能相差几十倍。</p>
+<p>因此，清晰度阈值应按相机视角和数据集分别标定。暗场、低纹理和运动拖影还需要结合亮度、局部区域或其他图像指标判断，不能把所有低分图像都直接判为模糊。</p>
+<h3 id="3-4-静止与冻结：必须结合机器人行为判断">3.4 静止与冻结：必须结合机器人行为判断</h3>
+<p>静止和冻结是机器人数据中最容易产生误报的两类问题。</p>
+<p><strong>动作静止（action_static）</strong> 表示动作序列在一段时间内变化很小。但机器人任务中本来就存在等待、保持抓握、接触前观察、动作阶段切换等情况。动作长时间不变不一定是故障。</p>
+<p><strong>视觉冻结（visual_freeze）</strong> 表示画面在一段时间内几乎不变化。但画面是否应该变化，取决于当前相机视野中是否有运动目标，以及机器人正在执行什么动作。</p>
+<p>例如，双臂机器人正在用右手抓取物体，左手保持不动。左腕相机画面不变是合理的；头部相机可能只看到很小的局部变化；右腕相机则能明显看到运动。如果检测器要求每一路相机都必须变化，就会把正常行为误判为冻结。</p>
+<p>视觉冻结检查应从“画面是否变化”转向“在当前条件下画面是否应该变化”。</p>
+<p><img src="/img/emb02/02-freeze-diagnosis.png" alt="多相机冻结判断示意图"></p>
+<p><em>图 2. 视觉冻结需要结合动作和多相机信息判断。单路视角不变可能是正常的视野差异；单路连续输出完全相同的帧仍需要保留独立检测。</em></p>
+<p>一个多相机双臂数据案例中，原始冻结规则在 227 条 Episode 上产生了 11,075 个候选。逐段比对后发现，其中 8,977 个候选（约 81%）在同一时段内还有其他相机在运动，说明单路画面不变并不能直接证明整个机器人或场景冻结。</p>
+<p>修正规则后，系统要求其他相机在对应片段内也基本不动，才把该片段视为多相机冻结候选；同时保留单路相机连续输出完全相同帧的硬检测。案例中，画面冻结候选从 11,075 个下降到 2,098 个。</p>
+<p>这个结果说明，规则应结合相机视野和机器人动作设计，而不是简单地把阈值调高。规则修改还必须验证它会放过什么，以及是否仍然能够检出真正的单路卡帧。</p>
+<h3 id="3-5-阈值标定：不能把一个数据集的数值搬到另一个数据集">3.5 阈值标定：不能把一个数据集的数值搬到另一个数据集</h3>
+<p>阈值决定了检测器的敏感程度。阈值过低容易误报，阈值过高容易漏检。</p>
+<p>阈值至少需要考虑：</p>
+<ul>
+<li>数据集和任务类型；</li>
+<li>机器人本体及动作空间；</li>
+<li>相机位置、分辨率和视野；</li>
+<li>采样频率；</li>
+<li>传感器噪声和控制精度；</li>
+<li>正常动作的自然变化范围。</li>
+</ul>
+<p>一个可复现的标定过程应当先划出专门的标定数据，再分析正常样本的分布，确定阈值并冻结配置。后续验证集和故障注入数据不应反过来参与阈值调优，否则会产生评测泄漏。</p>
+<p>对于多维动作，可以先按维度统一尺度，再分析相邻帧变化量；对于多相机视觉检查，应分别统计各相机的清晰度分布。某次 G2 数据走查中，头部相机清晰度阈值为 290，而腕部相机阈值落在 5 的下限附近。原因是腕部视角的纹理分布本来就更低、更分散，并不代表腕部画面一定更差。</p>
+<p>阈值的意义来自它所对应的数据分布和物理语义。脱离数据集、相机和动作定义单独报告一个阈值，没有可迁移性。</p>
+<hr>
+<h2 id="4-多模态时间对齐：单调不等于同步">4. 多模态时间对齐：单调不等于同步</h2>
+<h3 id="4-1-不同传感器有不同的采样频率">4.1 不同传感器有不同的采样频率</h3>
+<p>真实机器人通常同时记录相机、关节、末端、夹爪和其他传感器。它们的采样频率可能不同。例如，相机以 30 Hz 输出图像，关节状态以 100 Hz 或更高频率更新。</p>
+<p>当数据被整理成以图像为基准的训练样本时，需要为每一帧图像找到对应时刻的机器人状态和动作。这个过程不能简单地假设不同数组的第 (i) 个元素属于同一个时刻。</p>
+<h3 id="4-2-常见对齐方法">4.2 常见对齐方法</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>处理方式</th>
+<th>特点与风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最近邻（nearest）</td>
+<td>选择时间上最近的样本</td>
+<td>实现简单，但会引入时间量化误差</td>
+</tr>
+<tr>
+<td>线性插值（linear）</td>
+<td>使用前后两个样本按时间比例插值</td>
+<td>对连续数值信号通常更平滑，但不适合所有离散事件</td>
+</tr>
+<tr>
+<td>前值保持（hold）</td>
+<td>取当前时刻之前最近的一个值</td>
+<td>常见于控制系统，但会产生滞后</td>
+</tr>
+<tr>
+<td>按下标配对（by_index）</td>
+<td>假设起始时刻和采样频率严格对应</td>
+<td>对时钟偏差、启动延迟和频率误差非常敏感</td>
+</tr>
+</tbody>
+</table>
+<p>在一组构造的对齐实验中，使用 10 Hz 的图像时间点和 100 Hz 的高频状态流进行配对。高频流额外加入了 3 ms 相位偏移、0.3% 频率误差和数值噪声。不同方法得到的平均位置误差如下：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th style="text-align:right">平均误差（px）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最近邻</td>
+<td style="text-align:right">0.445</td>
+</tr>
+<tr>
+<td>线性插值</td>
+<td style="text-align:right">0.324</td>
+</tr>
+<tr>
+<td>前值保持</td>
+<td style="text-align:right">0.511</td>
+</tr>
+<tr>
+<td>按下标配对</td>
+<td style="text-align:right">0.933</td>
+</tr>
+</tbody>
+</table>
+<p>按下标配对的误差还会随时间累积：实验前半段为 0.588 px，后半段上升到 1.273 px。</p>
+<p>这些数字来自构造数据的对齐测试，不是所有机器人系统的固定性能结论。它说明的是：即使两路数据的数组长度和采样频率看起来匹配，只要启动相位或时钟频率存在偏差，按下标配对就可能逐渐偏离真实时间。</p>
+<h3 id="4-3-时间戳对齐也有边界">4.3 时间戳对齐也有边界</h3>
+<p>最近邻和插值解决的是已知时间基准下采样时刻不一致的问题。如果两台设备使用不同的时钟，存在时钟偏移或频率漂移，就需要先完成时钟同步或时钟模型标定。</p>
+<p>任何对齐算法都不能凭空恢复未知的时钟关系。对齐完成后，还应核对匹配误差、容差范围、缺失率、视频帧数和整体时间跨度。超出容差的样本应保留缺失状态，而不是强行配对。</p>
+<hr>
+<h2 id="5-自动检测结果如何处置">5. 自动检测结果如何处置</h2>
+<p>自动质检不应只输出“通过”或“失败”。工程上更适合将结果分为硬错误、异常候选和不适用，再根据复核结果更新 Episode 状态。</p>
+<h3 id="5-1-硬错误、候选与不适用">5.1 硬错误、候选与不适用</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>定义</th>
+<th>典型例子</th>
+<th>默认处置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬错误（hard error）</td>
+<td>数据无法被可靠读取或关键字段缺失</td>
+<td>文件损坏、视频流缺失、动作数组为空、关键元数据无法解析</td>
+<td>隔离并记录原因</td>
+</tr>
+<tr>
+<td>异常候选（candidate）</td>
+<td>规则发现可疑现象，但无法仅凭当前信号确认异常</td>
+<td>静止、冻结、低清晰度、动作跳变</td>
+<td>进入待复核区</td>
+</tr>
+<tr>
+<td>不适用（N/A）</td>
+<td>当前数据或发行格式不具备该项检查所需的信息</td>
+<td>没有绝对时间戳，无法检查真实帧间隔</td>
+<td>单独记录，不计为通过或失败</td>
+</tr>
+</tbody>
+</table>
+<p>例如，某些 RLDS 发行数据只保留步序，没有原始绝对时间戳。即使可以依据名义帧率补出时间轴，也不能把补出的时间当作真实采集时间，再据此声称掉帧检查已经通过。</p>
+<h3 id="5-2-Episode-状态管理">5.2 Episode 状态管理</h3>
+<p>在多源真机数据项目中，可以使用以下状态描述一条 Episode 的处置过程：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>是否进入训练</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hard_drop</code></td>
+<td>存在硬错误</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>quarantine</code></td>
+<td>存在异常候选，尚未完成复核</td>
+<td>默认否</td>
+</tr>
+<tr>
+<td><code>soft_exclude</code></td>
+<td>候选已被人工判定为真实问题</td>
+<td>否，或仅排除问题片段</td>
+</tr>
+<tr>
+<td><code>reviewed_keep</code></td>
+<td>没有候选，或所有候选均被判为正常</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>reviewed_keep_partial</code></td>
+<td>已按片段规则排除异常区间</td>
+<td>使用剩余片段</td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>数据无法解码，或全部检查均不适用</td>
+<td>否，先排查接入</td>
+</tr>
+</tbody>
+</table>
+<p>需要特别注意：<strong>待复核比例不等于数据废弃率。</strong> 自动层采取保守策略时，任何一路相机或任一检查项出现候选，都可能让整条 Episode 进入 <code>quarantine</code>。这并不意味着整条轨迹已经被证明有问题。</p>
+<h3 id="5-3-整条排除与片段排除">5.3 整条排除与片段排除</h3>
+<p>质量问题可能贯穿整个 Episode，也可能只发生在局部。</p>
+<ul>
+<li><strong>整条排除：</strong> 适合时间戳整体错乱、核心字段缺失、整段视频无法使用等问题。</li>
+<li><strong>片段排除：</strong> 适合前半段正常、后半段出现卡帧或动作异常的情况。</li>
+<li><strong>修复后保留：</strong> 适合能够可靠恢复的轻微缺失，例如满足插值条件的短暂丢帧。</li>
+<li><strong>保留并降权：</strong> 适合质量存在不确定性，但仍可能提供有效监督的信息。</li>
+</ul>
+<p>片段级处置能够减少数据损失，但需要重新检查切分边界、Action Chunk 和时间对齐。任何修复或截断都应产生新的数据版本，不能直接覆盖原始记录。</p>
+<hr>
+<h2 id="6-数据清洗：把检测结果变成可执行决策">6. 数据清洗：把检测结果变成可执行决策</h2>
+<h3 id="6-1-清洗不等于物理删除文件">6.1 清洗不等于物理删除文件</h3>
+<p>数据清洗的目标是为每条 Episode 生成明确的使用判定，而不是直接在原始数据目录中删除文件。</p>
+<p>一种稳妥的方式是生成 Episode 白名单（whitelist）：</p>
+<ul>
+<li><code>kept</code>：当前规则下允许进入后续流程的数据；</li>
+<li><code>dropped</code>：当前规则下不允许使用的数据；</li>
+<li><code>train</code>：用于训练的数据索引；</li>
+<li><code>val</code>：用于验证的数据索引。</li>
+</ul>
+<p>原始文件保持只读，清洗结果以独立决策文件保存。下游训练加载时根据白名单选择 Episode。</p>
+<p>这样做有两个优势：</p>
+<ol>
+<li>规则发生变化时，可以重新生成决策文件，而不需要恢复已经删除的原始数据；</li>
+<li>每条数据为什么被保留或排除，都可以追溯到质检库中的具体检查结果。</li>
+</ol>
+<p>对于 LeRobot 等采用合并存储的格式，物理删除单条 Episode 可能需要重写整个 Parquet 或视频文件。使用逻辑白名单可以避免不必要的数据重写风险。</p>
+<h3 id="6-2-清洗决策必须具备-fail-fast-机制">6.2 清洗决策必须具备 fail-fast 机制</h3>
+<p>清洗工具需要在输入边界上做严格校验。例如：</p>
+<ul>
+<li>声明的总 Episode 数量必须与质检库记录一致；</li>
+<li>数据集 ID 必须与质检时使用的 ID 一致；</li>
+<li><code>kept</code> 与 <code>dropped</code> 的并集必须覆盖全部 Episode；</li>
+<li><code>train</code> 与 <code>val</code> 必须能够从 <code>kept</code> 中完整还原；</li>
+<li>标注表的 Episode 编号必须与清洗决策一一对应。</li>
+</ul>
+<p>如果这些条件不满足，脚本应当直接报错，而不是把空查询结果解释为“全部合格”。</p>
+<p>静默失败比显式报错更危险。一次错误的清洗决策可能让大量坏数据进入训练集，而且直到模型性能异常时才被发现。</p>
+<h3 id="6-3-完全重复、近重复与多样性">6.3 完全重复、近重复与多样性</h3>
+<p>数据集级清洗还需要检查重复和覆盖情况。</p>
+<p><strong>完全重复</strong>可以通过内容哈希发现。将一条 Episode 的状态、动作、时间戳等内容计算 SHA-256 指纹，完全相同的内容会得到相同哈希。</p>
+<p><strong>近重复</strong>需要比较轨迹本身。两条 Episode 即使帧数不同，也可能具有几乎相同的初始状态和动作路径。可以将轨迹按时间归一化采样，再计算平均距离或其他轨迹相似度。</p>
+<p><strong>多样性</strong>则需要关注：</p>
+<ul>
+<li>初始物体位置和机器人状态覆盖；</li>
+<li>场景、物体、光照和相机视角；</li>
+<li>操作员和机器人本体；</li>
+<li>动作方式和任务阶段；</li>
+<li>成功、失败与恢复轨迹的比例。</li>
+</ul>
+<p>只检查完全重复是不够的。一个数据集可能没有任何完全重复样本，但所有演示都来自相同开局、相同操作方式和相同场景，仍然存在严重的覆盖不足。</p>
+<h3 id="6-4-训练集与验证集的划分">6.4 训练集与验证集的划分</h3>
+<p>数据集通过清洗后，还需要划分训练集和验证集。随机种子应固定，保证同一版数据可以重复得到相同的划分结果。</p>
+<p>更重要的是，划分时需要考虑数据之间的相关性。完全重复或近重复的轨迹不能一条放在训练集、另一条放在验证集，否则验证结果会高估模型泛化能力。</p>
+<p>对于具有明显来源结构的数据，还应考虑按采集批次、场景、操作者或任务分组划分。具体分组维度取决于实验希望检验的是同场景泛化、跨场景泛化还是跨操作者泛化。</p>
+<p>小数据集尤其需要关注验证集样本量。验证集只有几条时，成功率会受到单条样本的显著影响。此时应报告置信区间，而不是只报告一个百分比。</p>
+<hr>
+<h2 id="7-数据标注：让任务语义变成可复核的标签">7. 数据标注：让任务语义变成可复核的标签</h2>
+<h3 id="7-1-标注与清洗解决不同问题">7.1 标注与清洗解决不同问题</h3>
+<p>清洗主要回答数据本身是否可信；标注则回答这条数据描述了什么任务、执行结果如何、动作处于什么阶段。</p>
+<p>真机数据中常见的标注层次包括：</p>
+<table>
+<thead>
+<tr>
+<th>标注类型</th>
+<th>主要内容</th>
+<th>下游用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务指令（task / instruction）</td>
+<td>机器人需要完成什么任务</td>
+<td>VLA 的语言条件</td>
+</tr>
+<tr>
+<td>成功标签（success）</td>
+<td>任务是否达到成功判据</td>
+<td>成功率统计、成功轨迹筛选</td>
+</tr>
+<tr>
+<td>阶段标签（phase / key frame）</td>
+<td>接近、抓取、搬运、放置等阶段边界</td>
+<td>分阶段分析和训练</td>
+</tr>
+<tr>
+<td>失败类型（failure type）</td>
+<td>抓空、抓偏、滑落、碰撞、超时等</td>
+<td>失败归因和定向补采</td>
+</tr>
+<tr>
+<td>片段有效性（valid interval）</td>
+<td>哪些帧或时间区间可用于监督</td>
+<td>片段级清洗和 loss mask</td>
+</tr>
+<tr>
+<td>数据来源（provenance）</td>
+<td>操作员、机器人、场景、采集批次</td>
+<td>分布分析和数据追溯</td>
+</tr>
+</tbody>
+</table>
+<p>对 VLA 来说，语言指令尤其重要。同一条轨迹可以有不同但语义等价的自然语言描述。DROID 的轨迹配有多条自然语言指令，这种方式可以减少模型对固定措辞的依赖。但指令变体需要受规范约束，不能让不同标注员随意改写出语义不一致的任务。</p>
+<h3 id="7-2-成功标签必须有明确判据">7.2 成功标签必须有明确判据</h3>
+<p>成功标签不能仅凭标注员主观感觉填写。应先定义任务完成条件，再规定证据来源和边界情况。</p>
+<p>PushT 的示例使用末帧覆盖率作为成功依据：当灰色 T 形块覆盖绿色目标区域超过 95% 时，记为成功；否则记为失败。</p>
+<p>如果采集数据同时保存了环境的 <code>next.success</code>，还可以使用独立的几何计算重新检查末帧覆盖率。两种结果一致时，标签更可信；若不一致，应检查采集、时间对齐或环境状态读取链路。</p>
+<p>需要区分 <code>next.done</code> 和 <code>next.success</code>。前者通常表示 Episode 已经结束，后者才表示任务是否达到成功条件。Episode 结束不等于任务成功。</p>
+<p>对其他任务，成功判据可能是物体进入指定容器、夹爪完成抓取并稳定保持、机器人到达目标位姿，或者多个子任务全部完成。判据必须根据任务本身定义，不能把 PushT 的 95% 阈值搬到其他机器人任务。</p>
+<h3 id="7-3-失败演示需要保留独立语义">7.3 失败演示需要保留独立语义</h3>
+<p>失败但结构完整的 Episode 可以提供有价值的监督信息。例如，机器人抓取时出现滑落，轨迹仍然可以帮助分析接触失败、夹爪闭合时机或动作规划问题。</p>
+<p>因此，建议将以下概念分开记录：</p>
+<ul>
+<li>数据是否完整；</li>
+<li>任务是否成功；</li>
+<li>失败发生在哪个阶段；</li>
+<li>失败属于哪一种类型；</li>
+<li>失败之后是否发生了恢复；</li>
+<li>哪些时间区间能够作为正监督。</li>
+</ul>
+<p>失败轨迹不能自动等同于错误标签。真正需要隔离的是结构不可信、时间错位、动作语义错误或无法确认的记录。是否使用失败数据，应由训练目标决定。</p>
+<h3 id="7-4-标注规范与一致性">7.4 标注规范与一致性</h3>
+<p>多人标注时，需要建立统一的标注规范（labeling specification），至少明确：</p>
+<ol>
+<li>标签定义及其取值范围；</li>
+<li>每个标签的判定依据；</li>
+<li>时间边界和阶段切分规则；</li>
+<li>模糊、遮挡和边界情况的处理方式；</li>
+<li>不确定样本如何记录；</li>
+<li>抽检比例、复核流程和版本变更方式。</li>
+</ol>
+<p>两名标注员对同一批样本进行独立标注，可以计算一致率：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>o</mi></msub><mo>=</mo><mfrac><msub><mi>n</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">e</mi></mrow></msub><msub><mi>n</mi><mrow><mi mathvariant="normal">j</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mfrac></mrow><annotation encoding="application/x-tex">P_o=\frac{n_{\mathrm{agree}}}{n_{\mathrm{joint}}}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">o</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0797em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">joint</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">agree</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>但一致率并不能完全说明标注规范可靠。如果一批样本几乎全部属于同一类别，即使标注员始终填写同一个标签，也可能得到很高的一致率。</p>
+<p>因此，共同标注样本应包含边界案例和不同类别；必要时使用 Cohen’s Kappa 等指标，扣除随机一致的影响：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>κ</mi><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mi>o</mi></msub><mo>−</mo><msub><mi>P</mi><mi>e</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>e</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">\kappa=
+\frac{P_o-P_e}{1-P_e}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">κ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">o</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>其中 (P_o) 是实际观察到的一致率，(P_e) 是根据各标注员类别分布计算出的随机一致率。</p>
+<p>对于分歧较大的类别，应先修改规范、补充边界案例，再扩大标注规模。标注规范每次变更都应升级版本号，并记录每条数据使用的规范版本。</p>
+<h3 id="7-5-自动标注必须保留人工校验">7.5 自动标注必须保留人工校验</h3>
+<p>视觉语言模型可以辅助生成任务描述、物体类别和空间位置等标注，但自动生成结果不能直接作为标准答案。</p>
+<p>常见风险包括：</p>
+<ul>
+<li>画面中不存在的物体被模型描述出来；</li>
+<li>任务动作顺序被错误理解；</li>
+<li>边界框越界或定位到错误对象；</li>
+<li>语言描述与实际动作不一致；</li>
+<li>模型把未完成的操作判断为成功。</li>
+</ul>
+<p>合理的自动标注流程应当包含格式校验、坐标范围检查、多次生成一致性、自校验和人工抽检。模型输出更适合作为候选标签，而不是未经验证的最终标签。</p>
+<hr>
+<h2 id="8-质检系统如何验证自身可靠性">8. 质检系统如何验证自身可靠性</h2>
+<p>自动质检系统不能只用“跑完了多少条数据”证明有效。需要回答两个问题：已知故障能否被检出？真实数据中的报警有多少确实是问题？</p>
+<h3 id="8-1-故障注入：建立带标准答案的测试集">8.1 故障注入：建立带标准答案的测试集</h3>
+<p>真实生产数据通常没有完整的异常标签，无法直接计算所有检查项的召回率。故障注入可以在原始数据副本或内存中人为制造已知异常，构造带标准答案的测试集。</p>
+<p>常见注入类型包括：</p>
+<ul>
+<li>图像模糊；</li>
+<li>视频掉帧；</li>
+<li>单路或多路视频冻结；</li>
+<li>动作数值跳变；</li>
+<li>时间戳倒退或异常间隔；</li>
+<li>合法静止、慢速动作和低纹理画面等难负例；</li>
+<li>未注入故障的正常对照样本。</li>
+</ul>
+<p>原始数据应保持不变，注入结果单独存放。每条注入样本都要记录故障类型、位置、持续时间和严重程度。</p>
+<p>故障注入的价值不仅在于测试能否报警，还在于验证规则修改后是否引入新的漏检。例如，把视觉冻结改成多相机联合判断后，必须额外注入单路相机冻结，确认它仍然能被发现。</p>
+<h3 id="8-2-混淆矩阵与评价指标">8.2 混淆矩阵与评价指标</h3>
+<p>检测器的结果可以通过混淆矩阵表示：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align:right">实际有问题</th>
+<th style="text-align:right">实际正常</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>检测为异常</td>
+<td style="text-align:right">TP</td>
+<td style="text-align:right">FP</td>
+</tr>
+<tr>
+<td>检测为正常</td>
+<td style="text-align:right">FN</td>
+<td style="text-align:right">TN</td>
+</tr>
+</tbody>
+</table>
+<p>其中：</p>
+<ul>
+<li>TP（True Positive）：真实异常被正确检出；</li>
+<li>FP（False Positive）：正常样本被误报；</li>
+<li>FN（False Negative）：真实异常被漏检；</li>
+<li>TN（True Negative）：正常样本被正确放行。</li>
+</ul>
+<p>常用指标包括：</p>
+<p><strong>精确率（Precision）：</strong></p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{Precision}
+=
+\frac{TP}{TP+FP}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">Precision</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>表示所有被检测为异常的样本中，真正异常的比例。</p>
+<p><strong>召回率（Recall）：</strong></p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{Recall}
+=
+\frac{TP}{TP+FN}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Recall</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>表示所有真实异常样本中，被成功检出的比例。</p>
+<p><strong>F1 分数：</strong></p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>⋅</mo><mfrac><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo>⋅</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></mrow><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">F_1=
+2\cdot
+\frac{\mathrm{Precision}\cdot\mathrm{Recall}}
+{\mathrm{Precision}+\mathrm{Recall}}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.1408em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">Precision</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathrm">Recall</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">Precision</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathrm">Recall</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>F1 可以综合反映精确率与召回率，但不能替代对误报成本和漏检风险的分别分析。</p>
+<p>例如，在 10 条注入的冻结故障中检出 7 条，只能说该类故障的召回率为 70%。如果没有正常样本上的 FP 和 TN，就不能据此计算准确率，也不能证明检测器整体准确率为 70%。</p>
+<p>还需要按故障类型、严重程度、相机视角和持续时间分别报告结果。只在明显故障上表现良好，不代表系统能够处理真实生产中的轻微异常。</p>
+<h3 id="8-3-置信区间：小样本结果不能只报点估计">8.3 置信区间：小样本结果不能只报点估计</h3>
+<p>注入故障通常按类型分组，每组样本数量可能较少。此时即使检出率达到 100%，也不能说明真实召回率一定是 100%。</p>
+<p>对于二项比例，Wilson 区间比简单的正态近似更适合小样本和接近 0 或 1 的比例。</p>
+<p>设观测比例为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>p</mi><mo>^</mo></mover><mo>=</mo><mfrac><mi>k</mi><mi>n</mi></mfrac></mrow><annotation encoding="application/x-tex">\hat p=\frac{k}{n}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>其中 (k) 为成功次数，(n) 为总样本数。令 (z) 为对应置信水平的正态分位数，则 Wilson 区间中心为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mover accent="true"><mi>p</mi><mo>^</mo></mover><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>n</mi></mrow></mfrac></mrow><mrow><mn>1</mn><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac></mrow></mfrac></mrow><annotation encoding="application/x-tex">C=
+\frac{
+\hat p+\frac{z^2}{2n}
+}{
+1+\frac{z^2}{n}
+}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.9043em;vertical-align:-1.1514em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7529em;"><span style="top:-2.2115em;"><span class="pstrut" style="height:3.0179em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9164em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.2479em;"><span class="pstrut" style="height:3.0179em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.7529em;"><span class="pstrut" style="height:3.0179em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0179em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">n</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.931em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1514em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>区间半宽为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>=</mo><mfrac><mi>z</mi><mrow><mn>1</mn><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac></mrow></mfrac><msqrt><mrow><mfrac><mrow><mover accent="true"><mi>p</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mover accent="true"><mi>p</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow><mi>n</mi></mfrac><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mrow><mn>4</mn><msup><mi>n</mi><mn>2</mn></msup></mrow></mfrac></mrow></msqrt></mrow><annotation encoding="application/x-tex">H=
+\frac{z}{
+1+\frac{z^2}{n}
+}
+\sqrt{
+\frac{\hat p(1-\hat p)}{n}
++
+\frac{z^2}{4n^2}
+}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.8558em;vertical-align:-1.1514em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.1936em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9164em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1514em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7044em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4171em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6644em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="2.48em" viewBox="0 0 400000 2592" preserveAspectRatio="xMinYMin slice"><path d="M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7356em;"><span></span></span></span></span></span></span></span></span></span></p>
+<p>95% 置信区间为：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">[</mo><mi>C</mi><mo>−</mo><mi>H</mi><mo separator="true">,</mo><mtext> </mtext><mi>C</mi><mo>+</mo><mi>H</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[C-H,\ C+H]
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mclose">]</span></span></span></span></span></p>
+<p>因此，报告“10 条中检出 7 条”时，应同时给出召回率、样本量和置信区间，而不是把 70% 当作稳定的检测能力结论。</p>
+<h3 id="8-4-人工盲审：估计真实候选中有多少问题">8.4 人工盲审：估计真实候选中有多少问题</h3>
+<p>故障注入能够验证已知缺陷，但不能完全代表真实数据中的异常分布。真实候选仍然需要人工复核。</p>
+<p>人工复核应当：</p>
+<ul>
+<li>按检查类型分层抽样；</li>
+<li>避免同一 Episode、同一检查类型的重复候选占满样本；</li>
+<li>优先抽取严重程度高、持续时间长或边界模糊的候选；</li>
+<li>给复核员提供候选前后的画面、动作曲线和时间位置；</li>
+<li>隐藏自动检测分数，避免复核员被模型判断影响；</li>
+<li>允许选择“是问题”“不是问题”和“不确定”。</li>
+</ul>
+<p>“不确定”不能被强行算成正常或异常。报告中应单独列出不确定数量；计算已确认候选中的真实问题比例时，分母只包含明确判定为“是问题”和“不是问题”的样本。</p>
+<p>如果只有一名复核员，结果还存在主观判断偏差。更稳妥的方案是安排两名复核员独立判断同一批样本，计算标注一致性，再对分歧案例集中复核。</p>
+<h3 id="8-5-复核成本也属于质检系统的指标">8.5 复核成本也属于质检系统的指标</h3>
+<p>一条 Episode 可能同时出现多个候选。即使人工已经确认其中一个候选确实异常，整条数据仍可能因为其他候选没有复核而继续处于待复核状态。</p>
+<p>因此，不能只统计“审了多少条候选”，还应统计：</p>
+<ul>
+<li>每条 Episode 平均有多少候选；</li>
+<li>一条数据要放回可用集合需要审多少候选；</li>
+<li>不同检查类型的真实问题比例；</li>
+<li>人工复核平均耗时；</li>
+<li>复核后整条保留、整条排除和片段保留的数量。</li>
+</ul>
+<p>当候选数量过多时，可以优先处理高风险候选，并考虑片段级处置，减少正常数据被整条隔离的情况。</p>
+<hr>
+<h2 id="9-质检规则是否真的改善了训练数据">9. 质检规则是否真的改善了训练数据</h2>
+<p>检测器能够正确发现异常，并不意味着当前筛选策略一定能够提高模型性能。两者属于不同层次的验证。</p>
+<h3 id="9-1-检测器可靠性与数据筛选价值">9.1 检测器可靠性与数据筛选价值</h3>
+<p>检测器可靠性关注的是：它是否能区分真实异常与正常样本。</p>
+<p>数据筛选价值关注的是：使用筛选后的数据训练模型，是否能改善目标任务表现。</p>
+<p>即使检测器召回率很高，如果它把大量正常静止、慢速动作和多模态场景误判为异常，最终筛选出的数据集也可能覆盖不足。反过来，即使某条数据触发了异常候选，如果人工复核确认它是正常行为，也不应该因为自动报警而直接删除。</p>
+<p>因此，至少需要两组实验：</p>
+<ol>
+<li><strong>检测器评估：</strong> 使用故障注入和人工盲审，分析精确率、召回率、误报和漏报。</li>
+<li><strong>下游训练评估：</strong> 在固定训练配置和预算下，比较原始数据、质检筛选数据以及同数据量随机筛选数据的模型表现。</li>
+</ol>
+<h3 id="9-2-控制变量：避免把数据量变化误认为质检收益">9.2 控制变量：避免把数据量变化误认为质检收益</h3>
+<p>如果清洗组只使用了更少的数据，而基线组使用全部数据，那么两组模型的差异可能来自数据量，而不一定来自质量筛选。</p>
+<p>更合理的对照应至少包括：</p>
+<ul>
+<li>原始数据；</li>
+<li>质检规则筛选后的数据；</li>
+<li>同数据量随机筛选的数据；</li>
+<li>必要时增加只保留高置信样本、候选降权或片段级过滤等策略。</li>
+</ul>
+<p>训练步数、模型初始化、优化器、采样策略、归一化统计和评测协议都应保持一致。还应使用多个训练随机种子，并在相同评测初始状态下配对比较。</p>
+<p>只有当质检筛选组稳定优于同数据量随机筛选组，才能更有把握地说明提升来自数据选择，而不只是数据量变化。</p>
+<h3 id="9-3-PushT-清洗前后的训练对照">9.3 PushT 清洗前后的训练对照</h3>
+<p>在一组人为污染的 PushT 数据实验中，原始集合有 206 条 Episode，其中 82 条被注入了质量缺陷，质量检查后保留 124 条。</p>
+<p>使用相同 ACT 模型和相同训练配置，两组模型分别进行 50 局配对评测，得到的每局最高得分平均值为：</p>
+<table>
+<thead>
+<tr>
+<th>数据版本</th>
+<th style="text-align:right">Episode 数量</th>
+<th style="text-align:right">平均最高得分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>质检后保留的数据</td>
+<td style="text-align:right">124</td>
+<td style="text-align:right">0.3174</td>
+</tr>
+<tr>
+<td>包含注入缺陷的数据</td>
+<td style="text-align:right">206</td>
+<td style="text-align:right">0.1150</td>
+</tr>
+</tbody>
+</table>
+<p>在这组特定实验中，包含严重注入缺陷的数据显著降低了模型表现。它说明质量问题可能通过错误的观测—动作监督关系影响策略学习。</p>
+<p>但这不是“删除数据越多越好”的证据。该污染集的缺陷是人为设计的，严重程度和真实生产数据并不相同。实际数据治理还需要考虑误报、数据覆盖、失败示范价值和不同任务的监督需求。</p>
+<p>最终目标不是得到一个最干净、样本最少的数据集，而是得到一个质量可信、任务覆盖充分、适合目标模型训练的数据集。</p>
+<hr>
+<h2 id="10-数据质量治理的工程化交付">10. 数据质量治理的工程化交付</h2>
+<h3 id="10-1-从原始数据到可训练数据">10.1 从原始数据到可训练数据</h3>
+<p>一套可复现的数据治理管线通常包括以下阶段：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要工作</th>
+<th>典型产物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据接入</td>
+<td>读取原始文件、识别 Schema、清点 Episode</td>
+<td>inventory、source manifest</td>
+</tr>
+<tr>
+<td>自动质检</td>
+<td>结构、时间、动作、视觉和语义检查</td>
+<td>check results、质量报告</td>
+</tr>
+<tr>
+<td>异常复核</td>
+<td>候选分层、人工盲审、复核记录</td>
+<td>review decisions</td>
+</tr>
+<tr>
+<td>清洗决策</td>
+<td>生成保留、排除和片段有效区间</td>
+<td>clean decision、whitelist</td>
+</tr>
+<tr>
+<td>标注</td>
+<td>任务指令、成功标签、阶段和失败类型</td>
+<td>labels、labeling spec</td>
+</tr>
+<tr>
+<td>数据划分</td>
+<td>去重、分布检查、训练与验证划分</td>
+<td>train/val index</td>
+</tr>
+<tr>
+<td>版本发布</td>
+<td>固定输入、规则、标注、切分和文件指纹</td>
+<td>manifest、dataset version</td>
+</tr>
+</tbody>
+</table>
+<p>原始数据应保持不可变。每次运行生成独立的输出目录，记录输入文件、数据集 ID、规则配置、阈值版本和运行时间。这样既能比较不同规则的效果，也能在结果异常时定位是数据源变化、阈值变化还是标注变化。</p>
+<h3 id="10-2-Manifest-与数据版本指纹">10.2 Manifest 与数据版本指纹</h3>
+<p>Manifest 是一份描述数据集版本的清单文件。它不只是记录文件名，而是要回答：这一版数据由哪些原始数据构成，采用了什么质量规则，哪些 Episode 被保留，标注和数据划分使用了哪个版本。</p>
+<p>建议记录：</p>
+<ul>
+<li>原始数据集 ID 和来源文件；</li>
+<li>文件大小、文件哈希和 Episode 内容哈希；</li>
+<li>质检规则版本和阈值配置；</li>
+<li>每条 Episode 的处置状态及原因；</li>
+<li>人工复核记录和标注规范版本；</li>
+<li>标签文件哈希；</li>
+<li>训练集与验证集索引；</li>
+<li>划分随机种子和比例；</li>
+<li>清洗脚本、数据转换程序及运行版本；</li>
+<li>最终数据版本指纹。</li>
+</ul>
+<p>数据内容、标签、白名单、标注规范或划分参数发生变化时，版本指纹应随之变化。仅仅修改输出目录或文件名，不应被视为新的数据内容版本。</p>
+<h3 id="10-3-质量报告不应只给一个通过率">10.3 质量报告不应只给一个通过率</h3>
+<p>一个能够用于团队协作的数据质量报告，至少应包含：</p>
+<ol>
+<li>数据总量、有效 Episode 数和时间步数；</li>
+<li>各项检查的通过、失败、候选和不适用数量；</li>
+<li>按 Episode 和按片段统计的异常分布；</li>
+<li>自动检测与人工复核的结果；</li>
+<li>故障注入的精确率、召回率和置信区间；</li>
+<li>数据清洗前后的数量变化；</li>
+<li>重复率、多样性和任务分布；</li>
+<li>数据版本指纹和完整来源记录；</li>
+<li>下游训练评估结果及其对照条件。</li>
+</ol>
+<p>报告需要保留每条异常的 Episode 编号、帧区间、检查项、阈值、异常数值和最终处置结果。只有汇总数字而没有明细，难以支撑后续审计和问题定位。</p>
+<hr>
+<h2 id="11-重要概念与关键问题">11. 重要概念与关键问题</h2>
+<h3 id="11-1-核心概念">11.1 核心概念</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data Quality</td>
+<td>数据在结构、时间、视觉、动作和语义层面的可信程度</td>
+</tr>
+<tr>
+<td>QC（Quality Control）</td>
+<td>对数据进行检查、发现异常并形成质量结果</td>
+</tr>
+<tr>
+<td>QA（Quality Assurance）</td>
+<td>通过流程、规范和回归测试保证数据生产过程稳定</td>
+</tr>
+<tr>
+<td>Hard Error</td>
+<td>数据无法被可靠读取或关键字段缺失等硬错误</td>
+</tr>
+<tr>
+<td>Candidate</td>
+<td>自动检测发现的异常候选，尚未证明为真实问题</td>
+</tr>
+<tr>
+<td>Quarantine</td>
+<td>待复核状态，默认不直接进入训练</td>
+</tr>
+<tr>
+<td>Whitelist</td>
+<td>清洗后允许使用的 Episode 清单</td>
+</tr>
+<tr>
+<td>Ground Truth</td>
+<td>用于验证检测器的已知标准答案</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>被检测为异常的样本中，真实异常所占比例</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>所有真实异常样本中，被成功检出的比例</td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td>记录数据来源、规则、标签、划分和版本信息的清单</td>
+</tr>
+<tr>
+<td>Labeling Specification</td>
+<td>规定标注定义、边界情况和复核流程的标注规范</td>
+</tr>
+</tbody>
+</table>
+<h3 id="11-2-需要形成的工程判断">11.2 需要形成的工程判断</h3>
+<ul>
+<li><strong>格式合法不等于语义正确。</strong> 质检需要检查物理量、时序和任务含义，而不只是检查文件能否打开。</li>
+<li><strong>时间戳单调不等于多模态同步。</strong> 不同传感器必须依据时间基准进行匹配，并保留超出容差的缺失状态。</li>
+<li><strong>静止不等于故障。</strong> 等待、保持、接触和低速操作都可能产生长时间静止信号。</li>
+<li><strong>自动报警不等于应该删除。</strong> 候选需要结合任务阶段、机器人动作和多相机视野进行复核。</li>
+<li><strong>任务失败不等于数据无效。</strong> 失败但结构完整的示范可能对训练和失败恢复研究有价值。</li>
+<li><strong>成功标签不等于质量标签。</strong> 数据完整性、任务结果和训练适用性必须分开记录。</li>
+<li><strong>召回率不等于准确率。</strong> 检测器评估必须明确 TP、FP、FN、TN 和各指标分母。</li>
+<li><strong>质检通过率不等于模型收益。</strong> 数据筛选策略仍然需要同数据量对照和下游模型验证。</li>
+<li><strong>清洗不应破坏原始数据。</strong> 通过白名单、决策文件和版本指纹管理数据处置。</li>
+<li><strong>质量报告必须可追溯。</strong> 每个结论都应能回到原始 Episode、检查记录、阈值和复核结果。</li>
+</ul>
+<h3 id="11-3-关键问题回顾">11.3 关键问题回顾</h3>
+<p>完成机器人数据质量治理后，应当能够独立判断：</p>
+<ol>
+<li>为什么数据完整性、任务成功和训练适用性必须分开？</li>
+<li>时间戳单调检查能够发现什么，又无法发现什么？</li>
+<li>动作静止和视觉冻结为什么会在机器人任务中产生误报？</li>
+<li>阈值为什么需要按数据集、机器人和相机分别标定？</li>
+<li>什么情况下应该整条排除，什么情况下应该只排除局部片段？</li>
+<li>为什么失败但结构完整的演示仍可能有训练价值？</li>
+<li>故障注入、人工盲审和下游训练对照分别验证什么？</li>
+<li>为什么 7/10 的检出结果只能说明该故障类型的召回率？</li>
+<li>为什么近重复样本不能随意分到训练集和验证集两边？</li>
+<li>如何通过 Manifest、内容哈希和规则版本还原一次数据发布？</li>
+</ol>
+<hr>
+<h2 id="参考资料">参考资料</h2>
+<ol>
+<li>DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2403.12945">arXiv:2403.12945</a></li>
+<li>AgiBot World Colosseo: A Large-scale Manipulation Platform for Scalable and Intelligent Embodied Systems. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2503.06669">arXiv:2503.06669</a></li>
+<li>LeRobot 官方文档：<a target="_blank" rel="noopener" href="https://huggingface.co/docs/lerobot">Hugging Face LeRobot</a></li>
+<li>PushT 数据集：<a target="_blank" rel="noopener" href="https://huggingface.co/datasets/lerobot/pusht">lerobot/pusht</a></li>
+<li>Wilson, E. B. (1927). Probable Inference, the Law of Succession, and Statistical Inference. <em>Journal of the American Statistical Association</em>.</li>
+<li>No Free Checker: A Survey of Robot Policy Verifiers. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.09250">arXiv:2609.09250</a></li>
+<li>RoboDrop: Data Filtering for Vision-Language-Action Post-Training. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.10021">arXiv:2609.10021</a></li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://ziyuan0315.github.io">ZI YUAN</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://ziyuan0315.github.io/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/">https://ziyuan0315.github.io/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://ziyuan0315.github.io" target="_blank">ZI YUAN · 机器人 & AI</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE/">机器人数据</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F/">数据质量</a><a class="post-meta__tags" href="/tags/%E8%87%AA%E5%8A%A8%E8%B4%A8%E6%A3%80/">自动质检</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">数据清洗</a></div><div class="post-share"><div class="social-share" data-image="/img/ziyuan.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/" title="具身智能与机器人数据基础：从数据来源到可训练的数据结构"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">具身智能与机器人数据基础：从数据来源到可训练的数据结构</div></div><div class="info-2"><div class="info-item-1">具身智能系统通过身体与物理环境进行感知和动作交互。与主要依赖互联网文本、图像和代码训练的大语言模型不同，机器人策略需要学习观测、机器人状态与…</div></div></div></a><a class="pagination-related" href="/2026/11/29/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-03-VLA%E4%B8%8E%CF%800.5%E6%95%B0%E6%8D%AE%E6%B5%81/" title="VLA 与 π₀.₅：数据如何进入模型，又如何变成机器人动作"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">VLA 与 π₀.₅：数据如何进入模型，又如何变成机器人动作</div></div><div class="info-2"><div class="info-item-1">VLA（Vision-Language-Action）模型的核心任务，是根据机器人当前看到的场景、接收到的语言指令以及可用的身体状态，生成接…</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/" title="具身智能与机器人数据基础：从数据来源到可训练的数据结构"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-27</div><div class="info-item-2">具身智能与机器人数据基础：从数据来源到可训练的数据结构</div></div><div class="info-2"><div class="info-item-1">具身智能系统通过身体与物理环境进行感知和动作交互。与主要依赖互联网文本、图像和代码训练的大语言模型不同，机器人策略需要学习观测、机器人状态与…</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/ziyuan.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">ZI YUAN</div><div class="author-info-description">机器人运动学、人工智能、Python 与 Linux 的学习笔记与实践记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">38</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">59</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/ziyuan0315/ziyuan0315.github.io" target="_blank" title="Github"><i class="fab fa-github" style="color: #hdhfbb;"></i></a><a class="social-icon" href="/songziyuan666@126.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #000000;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">1.</span> <span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E8%AF%8D"><span class="toc-number">2.</span> <span class="toc-text">关键词</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86"><span class="toc-number">3.</span> <span class="toc-text">1. 机器人数据为什么需要质量治理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E6%A8%A1%E5%9E%8B%E4%BC%9A%E6%8A%8A%E9%94%99%E8%AF%AF%E6%95%B0%E6%8D%AE%E5%BD%93%E4%BD%9C%E7%9B%91%E7%9D%A3%E4%BF%A1%E5%8F%B7"><span class="toc-number">3.1.</span> <span class="toc-text">1.1 模型会把错误数据当作监督信号</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E6%95%B0%E6%8D%AE%E5%AE%8C%E6%95%B4%E6%80%A7%E3%80%81%E4%BB%BB%E5%8A%A1%E6%88%90%E5%8A%9F%E4%B8%8E%E8%AE%AD%E7%BB%83%E9%80%82%E7%94%A8%E6%80%A7%E6%98%AF%E4%B8%89%E4%B8%AA%E4%B8%8D%E5%90%8C%E5%88%A4%E6%96%AD"><span class="toc-number">3.2.</span> <span class="toc-text">1.2 数据完整性、任务成功与训练适用性是三个不同判断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E8%B4%A8%E6%A3%80%E4%B8%8D%E6%98%AF%E8%BF%BD%E6%B1%82%E6%9C%80%E9%AB%98%E9%80%9A%E8%BF%87%E7%8E%87"><span class="toc-number">3.3.</span> <span class="toc-text">1.3 质检不是追求最高通过率</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E7%9A%84%E4%B8%BB%E8%A6%81%E7%BB%B4%E5%BA%A6"><span class="toc-number">4.</span> <span class="toc-text">2. 机器人数据质量的主要维度</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E7%BB%93%E6%9E%84%E5%AE%8C%E6%95%B4%E6%80%A7"><span class="toc-number">4.1.</span> <span class="toc-text">2.1 结构完整性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E6%97%B6%E9%97%B4%E8%B4%A8%E9%87%8F"><span class="toc-number">4.2.</span> <span class="toc-text">2.2 时间质量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E8%A7%86%E8%A7%89%E8%B4%A8%E9%87%8F"><span class="toc-number">4.3.</span> <span class="toc-text">2.3 视觉质量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-%E5%8A%A8%E4%BD%9C%E8%B4%A8%E9%87%8F"><span class="toc-number">4.4.</span> <span class="toc-text">2.4 动作质量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-5-%E8%AF%AD%E4%B9%89%E4%B8%8E%E6%A0%87%E6%B3%A8%E8%B4%A8%E9%87%8F"><span class="toc-number">4.5.</span> <span class="toc-text">2.5 语义与标注质量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-6-%E6%95%B0%E6%8D%AE%E9%9B%86%E7%BA%A7%E8%B4%A8%E9%87%8F"><span class="toc-number">4.6.</span> <span class="toc-text">2.6 数据集级质量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E8%87%AA%E5%8A%A8%E8%B4%A8%E6%A3%80%EF%BC%9A%E4%BB%8E%E8%A7%84%E5%88%99%E6%A3%80%E6%9F%A5%E5%88%B0%E5%BC%82%E5%B8%B8%E5%80%99%E9%80%89"><span class="toc-number">5.</span> <span class="toc-text">3. 自动质检：从规则检查到异常候选</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E7%BB%93%E6%9E%84%E3%80%81%E6%97%B6%E9%97%B4%E6%88%B3%E4%B8%8E%E5%B8%A7%E7%8E%87%E6%A3%80%E6%9F%A5"><span class="toc-number">5.1.</span> <span class="toc-text">3.1 结构、时间戳与帧率检查</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%8A%A8%E4%BD%9C%E8%B6%8A%E7%95%8C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E7%AA%81%E5%8F%98"><span class="toc-number">5.2.</span> <span class="toc-text">3.2 动作越界与动作突变</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E5%9B%BE%E5%83%8F%E6%A8%A1%E7%B3%8A%E4%B8%8E%E6%B8%85%E6%99%B0%E5%BA%A6%E5%80%99%E9%80%89"><span class="toc-number">5.3.</span> <span class="toc-text">3.3 图像模糊与清晰度候选</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E9%9D%99%E6%AD%A2%E4%B8%8E%E5%86%BB%E7%BB%93%EF%BC%9A%E5%BF%85%E9%A1%BB%E7%BB%93%E5%90%88%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%A1%8C%E4%B8%BA%E5%88%A4%E6%96%AD"><span class="toc-number">5.4.</span> <span class="toc-text">3.4 静止与冻结：必须结合机器人行为判断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E9%98%88%E5%80%BC%E6%A0%87%E5%AE%9A%EF%BC%9A%E4%B8%8D%E8%83%BD%E6%8A%8A%E4%B8%80%E4%B8%AA%E6%95%B0%E6%8D%AE%E9%9B%86%E7%9A%84%E6%95%B0%E5%80%BC%E6%90%AC%E5%88%B0%E5%8F%A6%E4%B8%80%E4%B8%AA%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-number">5.5.</span> <span class="toc-text">3.5 阈值标定：不能把一个数据集的数值搬到另一个数据集</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%A4%9A%E6%A8%A1%E6%80%81%E6%97%B6%E9%97%B4%E5%AF%B9%E9%BD%90%EF%BC%9A%E5%8D%95%E8%B0%83%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%90%8C%E6%AD%A5"><span class="toc-number">6.</span> <span class="toc-text">4. 多模态时间对齐：单调不等于同步</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E4%B8%8D%E5%90%8C%E4%BC%A0%E6%84%9F%E5%99%A8%E6%9C%89%E4%B8%8D%E5%90%8C%E7%9A%84%E9%87%87%E6%A0%B7%E9%A2%91%E7%8E%87"><span class="toc-number">6.1.</span> <span class="toc-text">4.1 不同传感器有不同的采样频率</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E5%B8%B8%E8%A7%81%E5%AF%B9%E9%BD%90%E6%96%B9%E6%B3%95"><span class="toc-number">6.2.</span> <span class="toc-text">4.2 常见对齐方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E6%97%B6%E9%97%B4%E6%88%B3%E5%AF%B9%E9%BD%90%E4%B9%9F%E6%9C%89%E8%BE%B9%E7%95%8C"><span class="toc-number">6.3.</span> <span class="toc-text">4.3 时间戳对齐也有边界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%87%AA%E5%8A%A8%E6%A3%80%E6%B5%8B%E7%BB%93%E6%9E%9C%E5%A6%82%E4%BD%95%E5%A4%84%E7%BD%AE"><span class="toc-number">7.</span> <span class="toc-text">5. 自动检测结果如何处置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E7%A1%AC%E9%94%99%E8%AF%AF%E3%80%81%E5%80%99%E9%80%89%E4%B8%8E%E4%B8%8D%E9%80%82%E7%94%A8"><span class="toc-number">7.1.</span> <span class="toc-text">5.1 硬错误、候选与不适用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-Episode-%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86"><span class="toc-number">7.2.</span> <span class="toc-text">5.2 Episode 状态管理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E6%95%B4%E6%9D%A1%E6%8E%92%E9%99%A4%E4%B8%8E%E7%89%87%E6%AE%B5%E6%8E%92%E9%99%A4"><span class="toc-number">7.3.</span> <span class="toc-text">5.3 整条排除与片段排除</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%EF%BC%9A%E6%8A%8A%E6%A3%80%E6%B5%8B%E7%BB%93%E6%9E%9C%E5%8F%98%E6%88%90%E5%8F%AF%E6%89%A7%E8%A1%8C%E5%86%B3%E7%AD%96"><span class="toc-number">8.</span> <span class="toc-text">6. 数据清洗：把检测结果变成可执行决策</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E6%B8%85%E6%B4%97%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%89%A9%E7%90%86%E5%88%A0%E9%99%A4%E6%96%87%E4%BB%B6"><span class="toc-number">8.1.</span> <span class="toc-text">6.1 清洗不等于物理删除文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E6%B8%85%E6%B4%97%E5%86%B3%E7%AD%96%E5%BF%85%E9%A1%BB%E5%85%B7%E5%A4%87-fail-fast-%E6%9C%BA%E5%88%B6"><span class="toc-number">8.2.</span> <span class="toc-text">6.2 清洗决策必须具备 fail-fast 机制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E5%AE%8C%E5%85%A8%E9%87%8D%E5%A4%8D%E3%80%81%E8%BF%91%E9%87%8D%E5%A4%8D%E4%B8%8E%E5%A4%9A%E6%A0%B7%E6%80%A7"><span class="toc-number">8.3.</span> <span class="toc-text">6.3 完全重复、近重复与多样性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-4-%E8%AE%AD%E7%BB%83%E9%9B%86%E4%B8%8E%E9%AA%8C%E8%AF%81%E9%9B%86%E7%9A%84%E5%88%92%E5%88%86"><span class="toc-number">8.4.</span> <span class="toc-text">6.4 训练集与验证集的划分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%95%B0%E6%8D%AE%E6%A0%87%E6%B3%A8%EF%BC%9A%E8%AE%A9%E4%BB%BB%E5%8A%A1%E8%AF%AD%E4%B9%89%E5%8F%98%E6%88%90%E5%8F%AF%E5%A4%8D%E6%A0%B8%E7%9A%84%E6%A0%87%E7%AD%BE"><span class="toc-number">9.</span> <span class="toc-text">7. 数据标注：让任务语义变成可复核的标签</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E6%A0%87%E6%B3%A8%E4%B8%8E%E6%B8%85%E6%B4%97%E8%A7%A3%E5%86%B3%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="toc-number">9.1.</span> <span class="toc-text">7.1 标注与清洗解决不同问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E6%88%90%E5%8A%9F%E6%A0%87%E7%AD%BE%E5%BF%85%E9%A1%BB%E6%9C%89%E6%98%8E%E7%A1%AE%E5%88%A4%E6%8D%AE"><span class="toc-number">9.2.</span> <span class="toc-text">7.2 成功标签必须有明确判据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E5%A4%B1%E8%B4%A5%E6%BC%94%E7%A4%BA%E9%9C%80%E8%A6%81%E4%BF%9D%E7%95%99%E7%8B%AC%E7%AB%8B%E8%AF%AD%E4%B9%89"><span class="toc-number">9.3.</span> <span class="toc-text">7.3 失败演示需要保留独立语义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-%E6%A0%87%E6%B3%A8%E8%A7%84%E8%8C%83%E4%B8%8E%E4%B8%80%E8%87%B4%E6%80%A7"><span class="toc-number">9.4.</span> <span class="toc-text">7.4 标注规范与一致性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-5-%E8%87%AA%E5%8A%A8%E6%A0%87%E6%B3%A8%E5%BF%85%E9%A1%BB%E4%BF%9D%E7%95%99%E4%BA%BA%E5%B7%A5%E6%A0%A1%E9%AA%8C"><span class="toc-number">9.5.</span> <span class="toc-text">7.5 自动标注必须保留人工校验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E8%B4%A8%E6%A3%80%E7%B3%BB%E7%BB%9F%E5%A6%82%E4%BD%95%E9%AA%8C%E8%AF%81%E8%87%AA%E8%BA%AB%E5%8F%AF%E9%9D%A0%E6%80%A7"><span class="toc-number">10.</span> <span class="toc-text">8. 质检系统如何验证自身可靠性</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E6%95%85%E9%9A%9C%E6%B3%A8%E5%85%A5%EF%BC%9A%E5%BB%BA%E7%AB%8B%E5%B8%A6%E6%A0%87%E5%87%86%E7%AD%94%E6%A1%88%E7%9A%84%E6%B5%8B%E8%AF%95%E9%9B%86"><span class="toc-number">10.1.</span> <span class="toc-text">8.1 故障注入：建立带标准答案的测试集</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E6%B7%B7%E6%B7%86%E7%9F%A9%E9%98%B5%E4%B8%8E%E8%AF%84%E4%BB%B7%E6%8C%87%E6%A0%87"><span class="toc-number">10.2.</span> <span class="toc-text">8.2 混淆矩阵与评价指标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-3-%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%EF%BC%9A%E5%B0%8F%E6%A0%B7%E6%9C%AC%E7%BB%93%E6%9E%9C%E4%B8%8D%E8%83%BD%E5%8F%AA%E6%8A%A5%E7%82%B9%E4%BC%B0%E8%AE%A1"><span class="toc-number">10.3.</span> <span class="toc-text">8.3 置信区间：小样本结果不能只报点估计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-4-%E4%BA%BA%E5%B7%A5%E7%9B%B2%E5%AE%A1%EF%BC%9A%E4%BC%B0%E8%AE%A1%E7%9C%9F%E5%AE%9E%E5%80%99%E9%80%89%E4%B8%AD%E6%9C%89%E5%A4%9A%E5%B0%91%E9%97%AE%E9%A2%98"><span class="toc-number">10.4.</span> <span class="toc-text">8.4 人工盲审：估计真实候选中有多少问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-5-%E5%A4%8D%E6%A0%B8%E6%88%90%E6%9C%AC%E4%B9%9F%E5%B1%9E%E4%BA%8E%E8%B4%A8%E6%A3%80%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%8C%87%E6%A0%87"><span class="toc-number">10.5.</span> <span class="toc-text">8.5 复核成本也属于质检系统的指标</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E8%B4%A8%E6%A3%80%E8%A7%84%E5%88%99%E6%98%AF%E5%90%A6%E7%9C%9F%E7%9A%84%E6%94%B9%E5%96%84%E4%BA%86%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE"><span class="toc-number">11.</span> <span class="toc-text">9. 质检规则是否真的改善了训练数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E6%A3%80%E6%B5%8B%E5%99%A8%E5%8F%AF%E9%9D%A0%E6%80%A7%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%AD%9B%E9%80%89%E4%BB%B7%E5%80%BC"><span class="toc-number">11.1.</span> <span class="toc-text">9.1 检测器可靠性与数据筛选价值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E6%8E%A7%E5%88%B6%E5%8F%98%E9%87%8F%EF%BC%9A%E9%81%BF%E5%85%8D%E6%8A%8A%E6%95%B0%E6%8D%AE%E9%87%8F%E5%8F%98%E5%8C%96%E8%AF%AF%E8%AE%A4%E4%B8%BA%E8%B4%A8%E6%A3%80%E6%94%B6%E7%9B%8A"><span class="toc-number">11.2.</span> <span class="toc-text">9.2 控制变量：避免把数据量变化误认为质检收益</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-PushT-%E6%B8%85%E6%B4%97%E5%89%8D%E5%90%8E%E7%9A%84%E8%AE%AD%E7%BB%83%E5%AF%B9%E7%85%A7"><span class="toc-number">11.3.</span> <span class="toc-text">9.3 PushT 清洗前后的训练对照</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%8C%96%E4%BA%A4%E4%BB%98"><span class="toc-number">12.</span> <span class="toc-text">10. 数据质量治理的工程化交付</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#10-1-%E4%BB%8E%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E5%88%B0%E5%8F%AF%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE"><span class="toc-number">12.1.</span> <span class="toc-text">10.1 从原始数据到可训练数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-2-Manifest-%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%89%88%E6%9C%AC%E6%8C%87%E7%BA%B9"><span class="toc-number">12.2.</span> <span class="toc-text">10.2 Manifest 与数据版本指纹</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-3-%E8%B4%A8%E9%87%8F%E6%8A%A5%E5%91%8A%E4%B8%8D%E5%BA%94%E5%8F%AA%E7%BB%99%E4%B8%80%E4%B8%AA%E9%80%9A%E8%BF%87%E7%8E%87"><span class="toc-number">12.3.</span> <span class="toc-text">10.3 质量报告不应只给一个通过率</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#11-%E9%87%8D%E8%A6%81%E6%A6%82%E5%BF%B5%E4%B8%8E%E5%85%B3%E9%94%AE%E9%97%AE%E9%A2%98"><span class="toc-number">13.</span> <span class="toc-text">11. 重要概念与关键问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#11-1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="toc-number">13.1.</span> <span class="toc-text">11.1 核心概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#11-2-%E9%9C%80%E8%A6%81%E5%BD%A2%E6%88%90%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%88%A4%E6%96%AD"><span class="toc-number">13.2.</span> <span class="toc-text">11.2 需要形成的工程判断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#11-3-%E5%85%B3%E9%94%AE%E9%97%AE%E9%A2%98%E5%9B%9E%E9%A1%BE"><span class="toc-number">13.3.</span> <span class="toc-text">11.3 关键问题回顾</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-number">14.</span> <span class="toc-text">参考资料</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-05-%E7%9C%9F%E6%9C%BA%E6%95%B0%E6%8D%AE%E9%97%AD%E7%8E%AF/" title="机器人基础笔记 05：真机数据闭环——从遥操作采集到 VLA 部署">机器人基础笔记 05：真机数据闭环——从遥操作采集到 VLA 部署</a><time datetime="2026-12-01T02:00:00.000Z" title="发表于 2026-12-01 10:00:00">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-04-VLA%E8%AE%AD%E7%BB%83%E4%B8%8E%E4%BB%BF%E7%9C%9F%E8%AF%84%E6%B5%8B/" title="机器人基础笔记 04：VLA 训练与仿真评测——从数据采样到失败回流">机器人基础笔记 04：VLA 训练与仿真评测——从数据采样到失败回流</a><time datetime="2026-11-30T02:00:00.000Z" title="发表于 2026-11-30 10:00:00">2026-11-30</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/29/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-03-VLA%E4%B8%8E%CF%800.5%E6%95%B0%E6%8D%AE%E6%B5%81/" title="VLA 与 π₀.₅：数据如何进入模型，又如何变成机器人动作">VLA 与 π₀.₅：数据如何进入模型，又如何变成机器人动作</a><time datetime="2026-11-29T02:00:00.000Z" title="发表于 2026-11-29 10:00:00">2026-11-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/" title="机器人数据质量治理：从自动质检到可追溯的数据准入">机器人数据质量治理：从自动质检到可追溯的数据准入</a><time datetime="2026-11-28T02:00:00.000Z" title="发表于 2026-11-28 10:00:00">2026-11-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/" title="具身智能与机器人数据基础：从数据来源到可训练的数据结构">具身智能与机器人数据基础：从数据来源到可训练的数据结构</a><time datetime="2026-11-27T02:00:00.000Z" title="发表于 2026-11-27 10:00:00">2026-11-27</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/banner_sub.png);"><div id="footer-wrap"><div class="copyright">&copy;2019 - 2026 By ZI YUAN</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.3</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

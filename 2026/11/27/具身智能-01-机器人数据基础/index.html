@@ -1,0 +1,909 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>具身智能与机器人数据基础：从数据来源到可训练的数据结构 | ZI YUAN · 机器人 &amp; AI</title><meta name="author" content="ZI YUAN"><meta name="copyright" content="ZI YUAN"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="具身智能系统通过身体与物理环境进行感知和动作交互。与主要依赖互联网文本、图像和代码训练的大语言模型不同，机器人策略需要学习观测、机器人状态与…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="具身智能与机器人数据基础：从数据来源到可训练的数据结构">
+<meta property="og:url" content="https://ziyuan0315.github.io/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/index.html">
+<meta property="og:site_name" content="ZI YUAN · 机器人 &amp; AI">
+<meta property="og:description" content="具身智能系统通过身体与物理环境进行感知和动作交互。与主要依赖互联网文本、图像和代码训练的大语言模型不同，机器人策略需要学习观测、机器人状态与…">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://ziyuan0315.github.io/img/ziyuan.jpg">
+<meta property="article:published_time" content="2026-11-27T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T14:37:59.930Z">
+<meta property="article:author" content="ZI YUAN">
+<meta property="article:tag" content="具身智能">
+<meta property="article:tag" content="机器人数据">
+<meta property="article:tag" content="LeRobot">
+<meta property="article:tag" content="数据管线">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://ziyuan0315.github.io/img/ziyuan.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "具身智能与机器人数据基础：从数据来源到可训练的数据结构",
+  "url": "https://ziyuan0315.github.io/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/",
+  "image": "https://ziyuan0315.github.io/img/ziyuan.jpg",
+  "datePublished": "2026-11-27T02:00:00.000Z",
+  "dateModified": "2026-12-01T14:37:59.930Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "ZI YUAN",
+      "url": "https://ziyuan0315.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://ziyuan0315.github.io/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '具身智能与机器人数据基础：从数据来源到可训练的数据结构',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/katex/katex.min.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-color: #f6f8fa;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/ziyuan.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">38</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">59</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-book-open"></i><span> 分类</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/Python%E5%9F%BA%E7%A1%80/"><i class="fa-fw fab fa-python"></i><span> Python基础</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%BF%90%E5%8A%A8%E5%AD%A6/"><i class="fa-fw fas fa-robot"></i><span> 机器人运动学</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%BB%BF%E7%9C%9F/"><i class="fa-fw fas fa-cube"></i><span> 机器人仿真</span></a></li><li><a class="site-page child" href="/categories/Linux/"><i class="fa-fw fab fa-linux"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-brain"></i><span> 人工智能</span></a></li><li><a class="site-page child" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-microchip"></i><span> 具身智能</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fa-duotone fa-solid fa-pen"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/banner_sub.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/Sophon.jpg" alt="Logo"><span class="site-name">ZI YUAN · 机器人 &amp; AI</span></a><a class="nav-page-title" href="/"><span class="site-name">具身智能与机器人数据基础：从数据来源到可训练的数据结构</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-book-open"></i><span> 分类</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/Python%E5%9F%BA%E7%A1%80/"><i class="fa-fw fab fa-python"></i><span> Python基础</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%BF%90%E5%8A%A8%E5%AD%A6/"><i class="fa-fw fas fa-robot"></i><span> 机器人运动学</span></a></li><li><a class="site-page child" href="/categories/%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%BB%BF%E7%9C%9F/"><i class="fa-fw fas fa-cube"></i><span> 机器人仿真</span></a></li><li><a class="site-page child" href="/categories/Linux/"><i class="fa-fw fab fa-linux"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-brain"></i><span> 人工智能</span></a></li><li><a class="site-page child" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/"><i class="fa-fw fas fa-microchip"></i><span> 具身智能</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fa-duotone fa-solid fa-pen"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">具身智能与机器人数据基础：从数据来源到可训练的数据结构</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-27T02:00:00.000Z" title="发表于 2026-11-27 10:00:00">2026-11-27</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T14:37:59.930Z" title="更新于 2026-12-01 22:37:59">2026-12-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/">具身智能</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p><strong>文档类型：</strong> 技术学习笔记<br>
+<strong>主题：</strong> 具身智能、机器人数据来源、数据组织、物理语义与数据格式<br>
+<strong>版本：</strong> 1.2（公式渲染兼容性修订）</p>
+<h2 id="摘要">摘要</h2>
+<p>具身智能系统通过身体与物理环境进行感知和动作交互。与主要依赖互联网文本、图像和代码训练的大语言模型不同，机器人策略需要学习观测、机器人状态与动作之间的关系。相关数据通常需要通过真实机器人操作、遥操作、仿真或人类视频等方式获取，并在进入模型训练前完成时间对齐、字段定义、坐标与单位统一以及数据格式转换。</p>
+<p>机器人数据不仅是一组图像和数值。每条记录都包含特定的任务上下文、时间关系和物理语义。即使文件结构符合某种公开格式，也不意味着其中的关节、末端位姿、夹爪和动作字段已经具备统一含义。数据从原始采集记录转化为可训练样本，需要同时保证结构完整、语义明确和时序一致。</p>
+<h2 id="关键词">关键词</h2>
+<p>具身智能；机器人数据；Episode；Observation；State；Action；数据金字塔；LeRobot；坐标系；数据管线</p>
+<hr>
+<h2 id="1-具身智能与身体经验">1. 具身智能与身体经验</h2>
+<h3 id="1-1-具身智能的基本概念">1.1 具身智能的基本概念</h3>
+<p><strong>具身智能（Embodied AI）</strong> 是指具有物理或虚拟身体，并通过感知和动作与环境持续交互的智能系统。机械臂抓取物体、移动机器人在场景中导航、人形机器人执行整理任务，均属于典型应用。</p>
+<p>以文本为主要输入输出的大语言模型，可以利用互联网中已有的文章、代码和图像学习语言与视觉规律；机器人则需要进一步掌握动作执行的结果。例如，机械臂不仅要识别桌面上的杯子，还需要估计杯子与夹爪之间的相对位置，生成可执行的运动，并根据接触、滑动或遮挡等情况调整动作。</p>
+<p>因此，具身系统所需的经验不仅包括“看到了什么”，还包括“身体处于什么状态”以及“执行了什么动作”。这类通过感知—动作交互获得的信息，构成机器人学习的重要数据基础。</p>
+<h3 id="1-2-Episode-与数据集">1.2 Episode 与数据集</h3>
+<p>机器人对一个任务的一次完整操作记录通常称为一个 <strong>Episode</strong>。例如，将方块从桌面起点移动到目标位置，从任务开始、接近物体、抓取、搬运到放置完成，构成一条完整的操作记录。</p>
+<p>一条 Episode 可以理解为带有时间轴的操作记录，其中包含任务执行过程中的视觉观测、机器人状态、动作信息以及相应的传感器读数。不同机器人本体、传感器配置和采集系统所记录的字段可能不同，但核心目标是保留任务执行过程中观测与动作之间的时间关系。</p>
+<p>多条 Episode 按统一的数据组织方式汇集后，形成机器人数据集（Dataset）。模型通过大量任务记录学习环境状态与动作之间的关联；数据采集、筛选、质检、清洗和维护则构成数据工程工作的主要内容。</p>
+<p><img src="/img/emb01/01-episode-structure.png" alt="Episode 时间序列示意图"></p>
+<p><em>图 1. 一条 Episode 将任务信息、视觉观测、机器人状态与动作记录组织在同一时间轴上。图中操作步骤仅用于说明数据结构。</em></p>
+<hr>
+<h2 id="2-具身数据为何成为供给瓶颈">2. 具身数据为何成为供给瓶颈</h2>
+<h3 id="2-1-互联网数据与机器人数据的生产方式">2.1 互联网数据与机器人数据的生产方式</h3>
+<p>大语言模型的训练数据主要来自已经存在于互联网中的文本、代码和图像。数据工程通常围绕数据抓取、筛选、去重、清洗和组织展开。虽然高质量数据仍然需要大量处理，但原始内容本身已经广泛存在。</p>
+<p>机器人数据的生产方式不同。互联网视频通常无法直接提供机器人本体的状态和控制动作，也难以完整记录任务执行时的传感器信息。要获得可用于机器人策略训练的数据，通常需要配置真实机器人或仿真环境，由操作者执行任务，并同步记录视觉观测、状态和动作。</p>
+<p>因此，机器人数据的成本不只来自实际录制时间，还包括设备准备、场景布置、操作者投入、任务复位、失败样本重采以及后续的数据管理和质量检查。</p>
+<h3 id="2-2-采集规模与单条数据时长">2.2 采集规模与单条数据时长</h3>
+<p>DROID 是公开的真实机器人操作数据集之一。相关研究报告描述了由 50 名采集人员在 52 栋建筑中开展、持续约 12 个月的数据采集工作，最终获得约 7.6 万条成功演示，总时长约 350 小时。</p>
+<p>按总时长与成功演示数量估算，单位换算为秒后：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>350</mn><mo>×</mo><mn>3600</mn></mrow><mn>76000</mn></mfrac><mo>≈</mo><mn>16.6</mn></mrow><annotation encoding="application/x-tex">\frac{350 \times 3600}{76000} \approx 16.6
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">76000</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">350</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">3600</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16.6</span></span></span></span></span></p>
+<p>计算结果的单位为秒/条，即每条成功演示的平均时长约为 17 秒。该数据集还包含约 1.6 万条未成功的演示，并对其进行单独标记后发布。</p>
+<p>单条演示时长较短，并不意味着数据生产成本低。采集工作还需要覆盖不同建筑、桌面布局、物体和任务条件；每次任务之间可能需要复位场景，失败操作也需要记录和整理。大规模采集需要持续投入人员、设备和场地资源。</p>
+<p>DROID 的研究还表明，场景多样性是数据价值的重要组成部分。在样本数量相近的情况下，具有更多环境变化的数据有助于提升模型在未见场景中的表现。因此，数据集规模不能只用 Episode 数量衡量，还需要关注场景覆盖范围、任务分布和样本质量。</p>
+<p>参考：<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2403.12945">DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset</a></p>
+<hr>
+<h2 id="3-具身数据来源与数据金字塔">3. 具身数据来源与数据金字塔</h2>
+<p>具身数据的来源可以按照数据与真实机器人执行环境之间的距离进行概括。常见的三层结构包括网络与人类视频、仿真与合成数据、真机遥操作数据。</p>
+<p><img src="/img/emb01/02-data-pyramid.png" alt="具身数据来源金字塔"></p>
+<p><em>图 2. 具身数据来源的三层结构。金字塔用于概括数据规模、真实性与采集成本之间的差异，并非严格的质量排名。</em></p>
+<table>
+<thead>
+<tr>
+<th>数据层级</th>
+<th>主要来源</th>
+<th>主要优势</th>
+<th>主要限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>塔底：网络视频与人类视频</td>
+<td>互联网视频、第一人称或第三人称人类操作视频</td>
+<td>来源广泛、获取成本相对较低，能够覆盖大量物体、场景和任务语义</td>
+<td>通常缺少机器人本体状态与可直接执行的机器人动作；若用于动作学习，需要解决人类动作到机器人动作的映射问题</td>
+</tr>
+<tr>
+<td>塔腰：仿真与合成数据</td>
+<td>物理仿真环境、程序化生成场景和合成轨迹</td>
+<td>场景和任务可控，便于重复采集，能够以较低边际成本扩展样本规模</td>
+<td>仿真中的视觉效果、接触行为和物理动力学与真实环境可能存在差异</td>
+</tr>
+<tr>
+<td>塔尖：真机遥操作数据</td>
+<td>操作者通过 VR、手柄或其他交互设备控制真实机器人</td>
+<td>包含真实本体和真实环境中的观测与动作记录，与实际部署目标更接近</td>
+<td>依赖机器人设备、采集人员和场地，采集与复位成本高，规模扩展受到资源限制</td>
+</tr>
+</tbody>
+</table>
+<p>三类数据并非简单的替代关系。网络视频和人类视频能够提供广泛的视觉与任务语义信息；仿真数据适合构造可控、可重复的训练场景；真机数据则能够提供与目标机器人直接相关的动作和传感器记录。实际数据配比需要结合模型训练目标、机器人本体、任务类型和部署环境确定。</p>
+<p>进一步的研究会将数据来源划分得更加细致。例如，相关综述在真机数据之外，还讨论了 UMI 式手持采集、第一人称与第三人称人类视频、仿真数据以及通用视觉语言数据等类别。</p>
+<p>参考：<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2607.24744">Data Pyramid for Embodied Manipulation: A Survey</a></p>
+<h3 id="3-1-典型公开数据集">3.1 典型公开数据集</h3>
+<p>不同数据集在机器人本体、采集环境、任务类型和发布格式上存在差异。以下数据用于说明公开数据集的规模和组织方式，具体数字以对应论文或数据集版本为准。</p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th>规模与覆盖</th>
+<th>数据特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open X-Embodiment（OXE）</td>
+<td>由 21 家机构（按实验室统计为 34 个）汇集，包含 100 万条以上轨迹、22 种机器人本体和 527 种技能</td>
+<td>强调跨机器人本体的数据汇集，统一采用 RLDS 等数据组织方式</td>
+</tr>
+<tr>
+<td>Galaxea Open-World Dataset</td>
+<td>约 500 小时、10 万条轨迹，覆盖 11 个采集地点、50 个场景和 150 类任务</td>
+<td>双臂移动机器人采集，发布数据采用 LeRobot v2.1 格式</td>
+</tr>
+<tr>
+<td>AgiBot World</td>
+<td>约 1,001,552 条轨迹、2,976.4 小时，覆盖 217 个任务和 106 个场景</td>
+<td>以真实机器人规模化采集为特点，包含多视角相机和机器人状态记录</td>
+</tr>
+</tbody>
+</table>
+<p>公开数据集的规模并不能直接代表其对某个训练任务的价值。跨本体数据能够扩展机器人和动作类型的覆盖；真实场景数据能够补充环境变化；仿真数据则便于控制变量和构造稀有场景。使用前仍需检查其任务分布、动作定义、字段语义和格式版本。需要区分的是，表中的 AgiBot World 规模数据对应 G1 采集平台；第 5.7 节的 193 维 State 案例来自后续 AgiBotWorld2026 的 G2 影院任务包，两者不是同一套机器人配置或 Schema。</p>
+<hr>
+<h2 id="4-机器人数据的基本组织结构">4. 机器人数据的基本组织结构</h2>
+<h3 id="4-1-Dataset、Episode-与-Frame">4.1 Dataset、Episode 与 Frame</h3>
+<p>机器人数据通常采用分层组织方式：一个 Dataset 包含多条 Episode；一条 Episode 由连续的时间采样点构成；每个采样点记录当时的观测、状态、动作和必要的索引信息。</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>含义</th>
+<th>典型内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dataset</td>
+<td>经过组织的一组任务数据</td>
+<td>数据集元信息、任务列表、多个 Episode</td>
+</tr>
+<tr>
+<td>Episode</td>
+<td>一次相对完整的任务执行记录</td>
+<td>任务指令、连续观测、机器人状态、动作序列、结束状态</td>
+</tr>
+<tr>
+<td>Frame / Time step</td>
+<td>Episode 中某个时间点的样本</td>
+<td>图像、状态、动作、时间戳和索引</td>
+</tr>
+<tr>
+<td>Field</td>
+<td>样本中的具体字段</td>
+<td><code>observation.image</code>、<code>observation.state</code>、<code>action</code>、<code>timestamp</code>、<code>task</code></td>
+</tr>
+</tbody>
+</table>
+<p>Episode 是任务级数据单元，Frame 或 Time step 则是时间序列中的采样单元。数据集中的一行通常对应一个采样时刻，但不同传感器可能以不同频率运行，不能仅凭行号假定所有模态在物理时间上天然同步。</p>
+<h3 id="4-2-Observation、State-与-Action">4.2 Observation、State 与 Action</h3>
+<p><strong>Observation（观测）</strong> 描述机器人在当前时刻能够获取的信息，通常包括相机图像、深度信息以及机器人本体状态等。</p>
+<p><strong>State（状态）</strong> 通常用于描述机器人自身或环境的结构化状态，例如关节角、关节速度、末端位姿、夹爪位置、底盘位姿和力传感器读数。State 是否作为模型输入，取决于具体模型和训练配置。</p>
+<p><strong>Action（动作）</strong> 描述机器人在当前时刻需要执行或学习的控制量。它可能是关节目标、末端位姿目标、速度指令，也可能是特定任务中的二维目标点。Action 的具体含义必须结合数据集定义判断，不能只根据字段名或维度数量推断。</p>
+<p>除 Observation、State 和 Action 外，常见字段还包括：</p>
+<ul>
+<li><code>task</code>：任务文本或任务类别，用于说明当前 Episode 的目标。</li>
+<li><code>timestamp</code>：当前样本对应的时间戳。</li>
+<li><code>fps</code>：数据集或视频流的名义采样帧率。</li>
+<li><code>episode_index</code>：Episode 编号。</li>
+<li><code>frame_index</code>：Episode 内的帧索引。</li>
+<li><code>index</code>、<code>task_index</code>：数据集级别的样本索引或任务索引。</li>
+</ul>
+<p>在 VLA 训练中，图像和语言指令通常构成主要条件输入；State 是否参与输入取决于模型接口；Action 则是策略需要学习生成的目标。时间戳和采样频率用于建立观测与动作之间的时序关系。具体数据流由模型实现决定，不能把某一种数据集的字段配置视为所有 VLA 模型的固定要求。</p>
+<h3 id="4-3-PushT-数据结构示例">4.3 PushT 数据结构示例</h3>
+<p>PushT 是一个平面推物任务：机器人控制一个二维点，将 T 形方块推到目标位置。由于任务被限制在平面内，状态和动作都比较简单，适合观察数据集的基本层次。</p>
+<p>在 LeRobot 示例数据中，PushT 包含 206 条 Episode，名义帧率为 10 FPS，总计 25,650 帧。其主要字段如下：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>示例形状或数值</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>observation.image</code></td>
+<td><code>(3, 96, 96)</code></td>
+<td>当前相机图像，包含 RGB 三个通道，分辨率为 96×96</td>
+</tr>
+<tr>
+<td><code>observation.state</code></td>
+<td><code>[222.0, 97.0]</code></td>
+<td>当前二维操作点的位置坐标</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td><code>[233.0, 71.0]</code></td>
+<td>当前动作对应的目标点坐标</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td><code>0.0</code></td>
+<td>当前帧对应的时间，单位为秒</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td><code>Push the T-shaped block onto the T-shaped target.</code></td>
+<td>当前 Episode 的任务描述</td>
+</tr>
+</tbody>
+</table>
+<p>连续五帧的时间戳为 0.0、0.1、0.2、0.3、0.4 秒，相邻采样点间隔 0.1 秒，与 10 FPS 相对应。该例中 <code>observation.state</code> 和 <code>action</code> 都是二维坐标，但两者含义不同：前者描述当前操作点的位置，后者描述动作目标。</p>
+<p>PushT 的 Action 只有两个数，并不意味着真实机器人数据也只有二维动作。真实机械臂可能使用关节空间控制、末端空间控制或其他控制接口，字段数量和含义取决于机器人本体及采集协议。</p>
+<h3 id="4-4-时间戳与多模态对齐">4.4 时间戳与多模态对齐</h3>
+<p>机器人数据的关键属性之一是时间关系。图像、关节状态、末端位姿、夹爪和力传感器可能来自不同设备，采样频率也可能不同。仅把它们写入同一行，并不能自动保证它们对应同一个物理时刻。</p>
+<p>数据组织时需要明确时间基准，并检查：</p>
+<ol>
+<li>时间戳是否单调递增，是否存在重复、回退或明显断点；</li>
+<li>视频帧率与实际时间戳间隔是否一致；</li>
+<li>图像与机器人状态之间是否存在固定延迟或漂移；</li>
+<li>重采样、插值或最近邻匹配是否改变了原始时序关系；</li>
+<li>Episode 的起止边界是否与任务执行过程一致。</li>
+</ol>
+<p>对多模态数据而言，时间戳是数据语义的一部分，而不是附属的日志字段。图像与动作错位时，数据仍可能通过格式校验，却会形成错误的监督关系。</p>
+<hr>
+<h2 id="5-真机数据中的状态与动作语义">5. 真机数据中的状态与动作语义</h2>
+<p>PushT 的二维坐标不足以描述真实机械臂。真机数据通常涉及多个关节、末端位置和姿态、夹爪状态以及机器人本体的其他部件。不同字段之间不仅维度不同，其物理含义也需要明确。</p>
+<h3 id="5-1-自由度、关节空间与末端位姿">5.1 自由度、关节空间与末端位姿</h3>
+<p><strong>自由度（DOF，Degrees of Freedom）</strong> 表示机器人能够独立运动的自由变量数量。常见机械臂通常具有六个或七个关节自由度，夹爪开合通常单独记录。</p>
+<p>真机数据中常见两种运动表示：</p>
+<ul>
+<li><strong>关节空间（Joint Space）：</strong> 逐个记录关节的位置、速度或力矩。每个关节通常对应一个维度，能够直接反映各关节的运动状态。</li>
+<li><strong>末端位姿（End-effector Pose）：</strong> 记录机械臂末端执行器在空间中的位置和朝向。位置通常由 x、y、z 表示，朝向则需要额外的旋转表示。</li>
+</ul>
+<p>两种表示关注的对象不同。关节空间描述机器人各关节的配置；末端位姿描述工具端在空间中的状态。一个数据集可能同时保存二者，但不能因此认为两者在数值上可以互相替代。</p>
+<p>在遥操作中，如果 VR 手柄提供的是末端目标位姿，通常需要通过逆运动学（IK）将目标转换为关节指令；正运动学（FK）则根据关节状态计算末端位姿，常用于重建、校验和一致性检查。实际系统还需要考虑关节限位、奇异位形和碰撞约束。</p>
+<h3 id="5-2-末端朝向：欧拉角与四元数">5.2 末端朝向：欧拉角与四元数</h3>
+<p>位置可以用 x、y、z 三个数描述，朝向则需要旋转表示。常见方式包括欧拉角和四元数。</p>
+<p><strong>欧拉角（Euler Angles）</strong> 使用 Roll、Pitch、Yaw 等角度描述绕不同轴的旋转，表达直观，但在特定姿态下可能出现万向锁（Gimbal Lock），使旋转参数发生不连续变化。</p>
+<p><strong>四元数（Quaternion）</strong> 使用四个数表示旋转，常见排列为 <code>(x, y, z, w)</code>，部分工具采用 <code>(w, x, y, z)</code>。四元数没有欧拉角的万向锁问题，适合进行连续旋转插值，因此常用于机器人状态和仿真数据。</p>
+<p>单位四元数满足：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">∥</mo><mi>q</mi><msub><mo stretchy="false">∥</mo><mn>2</mn></msub><mo>=</mo><msqrt><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mo>+</mo><msup><mi>w</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lVert q \rVert_2 = \sqrt{x^2 + y^2 + z^2 + w^2} = 1
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∥</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mclose">∥</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.2333em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0067em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-2.9667em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2333em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></p>
+<p>逐帧检查四元数模长，可以发现未归一化或部分数值损坏。但模长检查无法识别分量顺序错误：同一组四个数无论按 <code>xyzw</code> 还是 <code>wxyz</code> 解释，模长都相同。分量顺序必须依据数据集元数据、接口定义或与实际姿态的交叉验证确定。</p>
+<h3 id="5-3-坐标系与相机参数">5.3 坐标系与相机参数</h3>
+<p>位置和姿态数值必须依附于坐标系。相同的物理点，在世界坐标系、机器人基座坐标系或相机坐标系下会得到不同的坐标值。常见坐标系包括：</p>
+<table>
+<thead>
+<tr>
+<th>坐标系</th>
+<th>定义</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>世界坐标系（World）</td>
+<td>固定在场景中的参考系</td>
+<td>描述机器人在房间或工作空间中的位置</td>
+</tr>
+<tr>
+<td>基座坐标系（Base）</td>
+<td>固定在机器人基座上的参考系</td>
+<td>描述机械臂相对自身基座的运动</td>
+</tr>
+<tr>
+<td>相机坐标系（Camera）</td>
+<td>固定在相机光心附近的参考系</td>
+<td>表示相机观测到的三维点</td>
+</tr>
+<tr>
+<td>末端坐标系（End-effector）</td>
+<td>固定在末端执行器或工具端的参考系</td>
+<td>描述工具相对目标物体的位姿</td>
+</tr>
+</tbody>
+</table>
+<p>坐标系之间的转换通常由旋转和平移共同描述。工程中常见的 <code>A_T_B</code> 表示从 B 坐标系到 A 坐标系的变换。具体方向必须以所使用库的约定为准，不能只凭变量名称猜测。</p>
+<p>相机标定参数通常分为两类：</p>
+<ul>
+<li><strong>外参（Extrinsics）：</strong> 描述相机坐标系相对于机器人或世界坐标系的位置和朝向，用于坐标系转换。</li>
+<li><strong>内参（Intrinsics）：</strong> 描述相机自身的成像参数，包括焦距、主点和畸变系数，用于将相机坐标系中的三维点投影到图像像素。</li>
+</ul>
+<p>相机安装在机器人手腕等运动部件上时，相机相对于机器人基座的外参可能随机器人运动而变化。是否逐帧记录外参，需要结合相机安装方式和数据集定义判断。</p>
+<h3 id="5-4-原始末端位姿与-FK-重算">5.4 原始末端位姿与 FK 重算</h3>
+<p>数据集中已经存在末端位姿，并不意味着它可以直接作为训练标签使用。原始记录可能采用不同的参考坐标系，也可能记录法兰中心而非夹爪 TCP（Tool Center Point）；左右臂顺序、关节零位、工具偏移和标定版本也可能与训练接口不一致。</p>
+<p>使用 URDF 和正运动学重算末端位姿，可以显式控制关节顺序、运动学链、基座坐标系和 TCP 定义，有助于建立统一、可复现的位姿表示。但 FK 结果并不是无条件的绝对真值，它依赖 URDF 参数、关节零位、标定和工具偏移是否正确。</p>
+<p>因此，重算结果应与原始位姿、机器人实际画面和时间戳进行交叉验证。若两者存在明显偏差，应优先检查关节顺序、单位、坐标系、TCP 和时间同步，而不是直接覆盖原始记录。</p>
+<h3 id="5-5-State-与-Action-的-Schema-必须分别定义">5.5 State 与 Action 的 Schema 必须分别定义</h3>
+<p>LeRobot 等数据格式能够规定字段如何组织，却不能自动保证字段内部的语义一致。相同维度数量不代表相同动作空间；相同字段名称也不代表坐标系、单位和分量顺序一致。</p>
+<p>一个机器人数据 Schema 至少需要说明：</p>
+<ul>
+<li>字段名称及其维度范围；</li>
+<li>左右臂或不同执行器的排列顺序；</li>
+<li>关节角、位置、速度和力矩的单位；</li>
+<li>末端位姿使用的坐标系和 TCP 定义；</li>
+<li>四元数的分量顺序；</li>
+<li>夹爪数值的开合方向和取值范围；</li>
+<li>Action 表示绝对目标、相对增量还是速度指令；</li>
+<li>缺失维度是否存在，以及对应的有效性掩码。</li>
+</ul>
+<p>State 与 Action 也不一定采用相同的字段顺序。例如，某些数据包的 State 中先存朝向、再存位置，而 Action 中先存位置、再存朝向。若转换程序按固定索引解析，就可能将位置误读为四元数，或把左右臂数据交叉映射。数值形状仍然合法，训练却会学习错误的输入—输出关系。</p>
+<p>实际 G2 影院任务包中，<code>observation.state</code> 为 193 维，其中包含机器人本体状态和相机外参；不同任务包的 Action 维度也出现过 44 维和 40 维两种情况。具体字段定义需要从对应数据集的 <code>meta/info.json</code> 和 <code>field_descriptions</code> 读取，不能把某一个任务包的索引映射推广到所有任务。</p>
+<h3 id="5-6-单位与夹爪语义">5.6 单位与夹爪语义</h3>
+<p>不同数据来源可能采用不同单位，例如末端位置使用米或毫米、关节角使用弧度或角度。合并数据前必须先转换到统一物理单位，并检查转换后的数值范围和运动学结果。仅修改显示单位而不转换 Action、State、速度或增量字段，会使训练标签产生数量级错误。</p>
+<p>夹爪也需要统一语义。不同数据源可能分别采用 <code>0=开、1=闭</code> 或相反定义，也可能使用连续行程值或原始编码器读数。转换时不能只修改 Action，还需要同步检查 State、实测夹爪位置、历史动作、事件标签、归一化统计和评测逻辑。最终应使数值定义与实际画面中的夹爪开合一致。</p>
+<h3 id="5-7-G2-高维-State-的字段组织示例">5.7 G2 高维 State 的字段组织示例</h3>
+<p>在一个 G2 影院任务包中，<code>observation.state</code> 共 193 维：前 121 维描述夹爪、双臂末端状态、关节、头部、腰部和底盘等本体信息；后 72 维用于记录 6 路相机的外参，其中包含旋转矩阵和平移向量。</p>
+<p>这类高维字段不能通过“前多少维是关节、后多少维是相机”这样的经验规则直接解析。实际映射应以 <code>field_descriptions</code> 为准，并进一步检查旋转矩阵的正交性、行列式以及平移向量的量级。若把矩阵和平移切片顺序弄错，字段长度仍然可能正确，但几何意义已经发生变化。</p>
+<p>这一案例说明，机器人数据的 Schema 不只是维度列表。它还需要描述每个维度的物理对象、坐标系、单位和变换方向。元数据不完整时，应把推断与官方定义区分开，并通过机器人几何、FK 和实际图像进行验证。</p>
+<hr>
+<h2 id="6-从原始记录到可训练数据：格式与存储">6. 从原始记录到可训练数据：格式与存储</h2>
+<h3 id="6-1-原始日志与训练数据格式">6.1 原始日志与训练数据格式</h3>
+<p>机器人采集现场产生的数据通常先以日志或容器格式保存，再经过筛选、对齐和转换，形成供训练框架读取的数据集。常见格式包括：</p>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>主要用途</th>
+<th>典型特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rosbag / rosbag2</td>
+<td>ROS 系统中的原始运行记录</td>
+<td>按 Topic 记录相机、关节、控制指令等消息，便于回放和检查</td>
+</tr>
+<tr>
+<td>MCAP</td>
+<td>机器人日志与多源消息记录</td>
+<td>支持多种消息编码和索引，适合保存、检索和回放多模态日志</td>
+</tr>
+<tr>
+<td>HDF5</td>
+<td>数值数组与层级化数据存储</td>
+<td>常用于学术机器人数据集，可在一个文件内组织多个数组和相机数据，例如 ALOHA 双臂遥操作数据</td>
+</tr>
+<tr>
+<td>RLDS</td>
+<td>机器人学习数据集组织格式</td>
+<td>常见于 Open X-Embodiment 等数据，基于 TensorFlow 生态</td>
+</tr>
+<tr>
+<td>LeRobot</td>
+<td>面向机器人学习的数据集格式</td>
+<td>对 Episode、数值数据、视频和元数据进行结构化组织，便于模型读取</td>
+</tr>
+</tbody>
+</table>
+<p>rosbag、MCAP 更接近采集现场的原始记录；HDF5 是通用的层级化数据容器；RLDS 和 LeRobot 则更接近整理后供模型使用的数据集格式。它们并非同一层级的格式，不能仅根据文件扩展名判断数据是否已经具备训练条件。</p>
+<p>原始记录转换为训练数据的过程通常称为 <strong>Ingest（数据入库或数据接入）</strong>。其中需要选择有效传感器流、解析消息结构、统一时间基准、检查丢帧、切分 Episode、映射 State/Action Schema，并生成模型所需的元数据。</p>
+<h3 id="6-2-LeRobot-数据集的目录结构">6.2 LeRobot 数据集的目录结构</h3>
+<p>LeRobot 将数值数据、视频和元数据分开组织。以 v3.0 数据集为例，典型目录结构如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">dataset/</span><br><span class="line">├── meta/</span><br><span class="line">│   ├── info.json                 # 数据集版本、帧率、字段定义等</span><br><span class="line">│   ├── stats.json                # 数据集字段统计信息</span><br><span class="line">│   ├── tasks.parquet             # 任务清单</span><br><span class="line">│   └── episodes/</span><br><span class="line">│       └── chunk-000/file-000.parquet</span><br><span class="line">├── data/</span><br><span class="line">│   └── chunk-000/file-000.parquet # 数值数据</span><br><span class="line">├── videos/</span><br><span class="line">│   └── observation.image/</span><br><span class="line">│       └── chunk-000/file-000.mp4 # 相机视频</span><br><span class="line">└── README.md</span><br></pre></td></tr></table></figure>
+<p>其中：</p>
+<ul>
+<li><code>meta/info.json</code> 描述数据集版本、帧率、字段类型和数据文件组织方式；</li>
+<li><code>meta/tasks.parquet</code> 保存任务清单；</li>
+<li><code>meta/episodes</code> 保存 Episode 级别的元数据和数据定位信息；</li>
+<li><code>data/</code> 保存关节、位姿、动作和时间戳等数值字段，常用 Parquet 列式存储。Parquet 面向结构化数据分析，适合按列读取和压缩；</li>
+<li><code>videos/</code> 保存相机图像序列，通常以 MP4 视频文件组织；</li>
+<li><code>meta/stats.json</code> 保存数据字段的统计信息。</li>
+</ul>
+<p>在 v3.0 的组织方式中，多条 Episode 可以合并存储在较少的 Parquet 和视频文件中。<code>episodes</code> 元数据表负责记录每条 Episode 在数值文件和视频文件中的位置。对于数值数据，常见定位字段包括 <code>dataset_from_index</code> 和 <code>dataset_to_index</code>，采用左闭右开的区间。令起始索引为 <code>a</code>、结束索引为 <code>b</code>，则索引 <code>i</code> 满足：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a \leq i &lt; b
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6986em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span></p>
+<p>视频部分则通过起止时间戳和帧率定位。若视频片段的时间范围为 <code>from_timestamp</code> 到 <code>to_timestamp</code>，其理论帧数可按以下方式估算：</p>
+<p class="katex-block "><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>≈</mo><mi mathvariant="normal">round</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi></mrow></msub><mo stretchy="false">)</mo><mtext> </mtext><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">s</mi></mrow><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">N_{\mathrm{frames}} \approx \operatorname{round}\left((t_{\mathrm{to}} - t_{\mathrm{from}})\,\mathrm{fps}\right)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">frames</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">round</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">to</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">from</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">fps</span></span><span class="mclose delimcenter" style="top:0em;">)</span></span></span></span></span></span></p>
+<p>数值行数与视频帧数应当在对应采样口径下保持一致。若二者不一致，需要检查视频丢帧、时间戳、切片边界和帧率定义。</p>
+<h3 id="6-3-LeRobot-格式版本">6.3 LeRobot 格式版本</h3>
+<p>LeRobot 数据格式经历了多次调整。理解版本差异有助于判断数据集的文件布局和依赖兼容性。</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>Episode 存储方式</th>
+<th>统计信息组织</th>
+<th>主要特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v2.0</td>
+<td>通常每条 Episode 单独保存数值文件和视频文件</td>
+<td>全局统计文件</td>
+<td>结构直观，单条数据易于独立管理，但大量小文件会增加存储和同步开销</td>
+</tr>
+<tr>
+<td>v2.1</td>
+<td>基本沿用 v2.0 的文件组织</td>
+<td>增加逐 Episode 的统计信息</td>
+<td>数据集追加或筛选 Episode 时，可以更灵活地重新聚合统计量</td>
+</tr>
+<tr>
+<td>v3.0</td>
+<td>多条 Episode 合并到分块 Parquet 和视频文件中</td>
+<td>Episode 元数据与统计信息集中组织</td>
+<td>减少小文件数量，支持按 Episode 元数据定位数据区间，适合更大规模数据集</td>
+</tr>
+</tbody>
+</table>
+<p>版本号通常可以在 <code>meta/info.json</code> 的 <code>codebase_version</code> 字段中查看。不同版本的文件布局和读取接口并不保证兼容，转换时应同时检查数据集版本与当前 LeRobot/训练框架所依赖的版本。</p>
+<p>在已有的工程环境中，LeRobot 0.4.4 对应 v3.0 数据集；部分 OpenPI 训练环境则固定使用 v2.1 数据格式。该兼容关系与具体软件版本绑定，不应视为永久规则。数据交付前需要明确目标训练环境的依赖版本，并通过实际加载和字段检查验证转换结果。</p>
+<p>v3.0 将多个 Episode 合并存储后，删除单条 Episode 不再等同于删除一个独立文件。清洗时更适合保留原始数据文件，并通过 Episode 清单、索引或数据集版本记录筛选结果，避免直接改写共享数据文件造成来源和索引不一致。</p>
+<h3 id="6-4-数据格式正确不等于语义正确">6.4 数据格式正确不等于语义正确</h3>
+<p>LeRobot 等格式主要解决数据如何组织、字段如何读取的问题，不会自动判断字段的物理含义是否正确。即使数据能够被加载，仍然可能存在以下问题：</p>
+<ul>
+<li>State 和 Action 的维度顺序不同，转换程序却使用同一套固定索引；</li>
+<li>两个数据包分别使用米和毫米、弧度和角度，合并前没有完成单位转换；</li>
+<li>左右臂顺序或夹爪开合方向相反；</li>
+<li>四元数分量顺序不一致，或末端位姿使用了不同坐标系；</li>
+<li>图像和机器人状态在时间上没有对齐；</li>
+<li>40 维和 44 维 Action 被直接截断或补零，缺失维度没有有效性标记。</li>
+</ul>
+<p>这些问题通常不会导致文件读取失败。数据的 shape、dtype 和数值范围可能完全合法，但模型得到的监督关系已经错误。</p>
+<h3 id="6-5-数据统计与模型归一化统计">6.5 数据统计与模型归一化统计</h3>
+<p>数据集格式中保存的 <code>stats.json</code> 主要描述数据字段的统计特征。模型训练框架可能按照自己的数据筛选、归一化和维度掩码规则，另外生成训练所用的 <code>norm_stats</code>。二者不能仅凭文件名或字段相似就视为同一份统计量。</p>
+<p>如果训练与推理使用了不同的归一化统计，模型输出在反归一化时可能被映射到错误的物理尺度。数据集版本、Schema、训练统计量和推理端统计量应当作为同一套数据资产进行记录和追溯。</p>
+<hr>
+<h2 id="7-数据工程岗位与职责分工">7. 数据工程岗位与职责分工</h2>
+<p>具身数据相关岗位可以按照工作对象和技术职责划分为三个层级。该划分用于理解岗位职责，不代表企业统一采用的职级体系。</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>典型岗位</th>
+<th>主要职责</th>
+<th>常见能力要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据采集</td>
+<td>数据采集员、数据采集师、遥操作采集员</td>
+<td>按采集规范操作设备，执行任务并记录机器人数据；常见方式包括 VR 遥操作、手柄控制和动作捕捉</td>
+<td>按规范执行任务，熟悉采集设备，具备稳定、重复的操作能力</td>
+</tr>
+<tr>
+<td>数据工程与质量控制</td>
+<td>数据工程师、数据质检工程师、数据管线开发工程师、数据平台工程师</td>
+<td>筛查原始数据，执行预处理与对齐；检查视频帧率、传感器同步和标注一致性；维护数据看板，构建清洗与筛选管线</td>
+<td>Python、数据处理、质量规则设计；数据平台方向通常更重视 SQL 和数据库能力</td>
+</tr>
+<tr>
+<td>数据算法与闭环研发</td>
+<td>具身数据算法工程师、VLA 算法应用工程师、数据闭环研发工程师</td>
+<td>建设数据管线，参与 VLA 预训练和后训练、数据配比、模型评估及真机部署</td>
+<td>机器人数据理解、模型训练与评测、算法工程化和真机部署能力</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-1-数据采集岗位">7.1 数据采集岗位</h3>
+<p>数据采集岗位主要负责按照任务规范执行操作，并确保采集过程稳定、记录完整。常见方式包括佩戴 VR 头显并通过手柄遥操作机器人，也包括使用动作捕捉设备记录操作者动作。</p>
+<p>这类岗位的主要工作重点是按规范执行任务，而不是独立判断数据质量或开发数据处理系统。需要注意，岗位名称中包含“采集工程师”并不一定意味着属于执行型采集岗位。遥操作系统设计、采集软件开发和采集项目管理通常涉及更高的工程职责，应结合具体工作内容判断。</p>
+<h3 id="7-2-数据工程与质量控制岗位">7.2 数据工程与质量控制岗位</h3>
+<p>数据工程与质量控制岗位位于数据采集和模型训练之间，主要负责将原始记录整理为可供下游训练和评测使用的数据集。典型工作包括完整性检查、时序检查、质量控制、数据预处理、统计监控和数据管线建设。</p>
+<p>这类岗位既需要数据处理能力，也需要理解机器人数据的时序关系和任务语义。与仅执行采集任务相比，工程岗位更强调将检查规则转化为可重复执行的程序，并保留数据来源、处理记录和质量结果。</p>
+<h3 id="7-3-数据算法与闭环研发岗位">7.3 数据算法与闭环研发岗位</h3>
+<p>数据算法与闭环研发岗位进一步连接数据工程和模型研发。除建设数据管线外，还可能参与 VLA 模型的预训练、后训练、数据配比、模型评估和真机部署。</p>
+<p>这类岗位不仅需要理解数据如何采集和处理，还需要掌握模型训练、推理和部署过程。偏应用的算法工程师可能主要负责现有模型的集成、部署、调试和场景适配，其要求与模型研究岗存在差异。</p>
+<h3 id="7-4-招聘信息的识别方式">7.4 招聘信息的识别方式</h3>
+<p>岗位名称并不总能准确反映工作内容。具身公司的同类职责可能分别使用“数据工程师”“数据平台工程师”“数据运营”“数据闭环工程师”或“算法应用工程师”等名称。判断岗位职责时，可以重点检查以下内容：</p>
+<ol>
+<li>是否以按规范操作设备、完成任务采集为主要职责；</li>
+<li>是否要求编写脚本、筛查数据、检查时序同步、维护看板或建设清洗管线；</li>
+<li>是否要求参与模型训练、数据配比、模型评估和真机部署。</li>
+</ol>
+<p>既有招聘样本中出现过的岗位包括：博彦科技的智能机器人方向数据采集员、数聚通启的 VR 遥操作数据采集师、数据闭环开发工程师、具身数据闭环工程师、预训练数据管线开发工程师，以及自变量机器人的无本体数据工程师（UMI 方向）。另有具身大模型后训练与交付方向的算法工程师岗位样本。上述名称用于说明职责差异，不代表当前仍在招聘；岗位要求、薪酬和招聘状态应以企业发布的信息为准。</p>
+<h3 id="7-5-岗位能力的递进关系">7.5 岗位能力的递进关系</h3>
+<p>三个层级之间存在能力上的递进关系，但并非唯一的职业晋升路径。</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>能力积累重点</th>
+<th>后续发展方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据采集</td>
+<td>理解采集规范、机器人操作方式和原始数据形态</td>
+<td>采集项目管理、采集系统工程、数据质检</td>
+</tr>
+<tr>
+<td>数据工程与质量控制</td>
+<td>掌握数据处理、质量规则、时序检查、清洗标注和数据管线</td>
+<td>数据平台、数据工程、机器人数据闭环</td>
+</tr>
+<tr>
+<td>数据算法与闭环研发</td>
+<td>在数据工程基础上补充 VLA、训练流程、模型评测和真机部署</td>
+<td>算法应用、模型训练、数据与模型协同研发</td>
+</tr>
+</tbody>
+</table>
+<p>数据采集能够提供接触真实机器人数据的机会，但执行采集任务与独立判断数据质量是两种不同的能力。数据工程岗位需要进一步理解数据的结构、时序关系和质量约束，并将处理规则转化为可复用的工具和管线。进入数据算法与闭环研发方向，则需要继续积累模型训练、评测和部署经验。</p>
+<p>对于以数据工程岗位为目标的候选人，能够独立完成数据检查脚本、质量报告、清洗流程和数据集统计看板，通常比单纯描述“参与过数据标注或采集”更能体现工程能力。</p>
+<h3 id="7-6-数据岗位的典型交付物">7.6 数据岗位的典型交付物</h3>
+<p>不同企业的工作流程和交付规范存在差异，但机器人数据相关岗位通常围绕以下成果开展工作：</p>
+<ul>
+<li><strong>原始数据集与采集记录：</strong> 保留任务执行过程、采集配置和必要的来源信息。</li>
+<li><strong>数据质量报告：</strong> 记录完整性、时序同步、帧率、异常样本和标注一致性等检查结果。</li>
+<li><strong>清洗与标注结果：</strong> 输出经过筛选、格式统一和标签整理的数据。</li>
+<li><strong>数据处理工具与管线：</strong> 将重复的数据检查和处理步骤自动化，并保留可追踪的执行结果。</li>
+<li><strong>数据集统计看板：</strong> 展示样本规模、任务分布、质量指标和异常比例。</li>
+<li><strong>模型评测与失败分析：</strong> 将训练和部署表现与数据分布、任务类型及失败场景关联起来，为下一轮数据采集提供依据。</li>
+</ul>
+<hr>
+<h2 id="8-数据闭环：从真实任务到模型改进">8. 数据闭环：从真实任务到模型改进</h2>
+<p><strong>数据闭环（Data Loop）</strong>，也常称为数据飞轮（Data Flywheel），指机器人在实际任务中产生数据，数据经过筛选和质量控制后进入模型训练与评测，再通过部署表现和失败案例推动后续数据采集与模型改进的循环过程。</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>主要工作</th>
+<th>关键问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据采集</td>
+<td>通过真机遥操作、仿真或其他数据来源获取任务记录</td>
+<td>任务覆盖是否充分，场景和物体是否具有多样性</td>
+</tr>
+<tr>
+<td>数据筛查与质检</td>
+<td>检查记录完整性、视频帧率、传感器同步和标注一致性</td>
+<td>数据是否可信，是否满足下游使用条件</td>
+</tr>
+<tr>
+<td>清洗与组织</td>
+<td>过滤异常样本，统一格式，整理标签和数据集结构</td>
+<td>数据是否满足训练接口和质量要求</td>
+</tr>
+<tr>
+<td>模型训练</td>
+<td>使用整理后的数据进行预训练、后训练或策略微调</td>
+<td>数据配比和样本分布是否符合训练目标</td>
+</tr>
+<tr>
+<td>仿真与真机评测</td>
+<td>在任务环境中测试模型表现，分析失败案例</td>
+<td>模型是否具备任务成功率、稳定性和环境适应能力</td>
+</tr>
+<tr>
+<td>部署反馈</td>
+<td>将真实场景中的失败情况和新任务需求反馈到数据侧</td>
+<td>下一轮需要补充哪些场景、任务和数据类型</td>
+</tr>
+</tbody>
+</table>
+<p>数据岗位并不一定负责闭环中的全部环节。数据采集岗位主要覆盖数据生产；数据工程与质量控制岗位重点负责筛查、清洗、质检和数据交付；数据算法与闭环研发岗位则进一步参与模型训练、评测和部署。</p>
+<p>Physical Intelligence 联合创始人 Sergey Levine 曾在访谈中讨论机器人数据飞轮。其核心观点是：当机器人在真实环境中达到基本可用水平后，实际部署能够持续产生新的交互数据，进而推动模型迭代。对数据工程而言，关键工作是保证这些数据能够被可靠地采集、筛选、组织和回流。</p>
+<hr>
+<h2 id="9-工程实践中的关键判断">9. 工程实践中的关键判断</h2>
+<p>机器人数据从采集记录转化为训练样本，至少需要满足以下条件：</p>
+<table>
+<thead>
+<tr>
+<th>检查维度</th>
+<th>需要明确的内容</th>
+<th>常见风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>来源与任务</td>
+<td>数据来自何种机器人、场景和任务；Episode 如何划分</td>
+<td>任务上下文缺失，样本来源无法追溯</td>
+</tr>
+<tr>
+<td>时间关系</td>
+<td>时间戳、帧率、传感器频率和对齐方式</td>
+<td>图像与动作错位，丢帧或时间漂移</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>字段名称、维度、顺序、左右臂映射和缺失掩码</td>
+<td>维度合法但语义错位，静默截断或补零</td>
+</tr>
+<tr>
+<td>物理语义</td>
+<td>单位、坐标系、TCP、四元数顺序和夹爪定义</td>
+<td>位置尺度错误、姿态错误、动作方向相反</td>
+</tr>
+<tr>
+<td>数据格式</td>
+<td>LeRobot/RLDS 版本、元数据、文件索引和依赖兼容性</td>
+<td>数据可读取但下游训练框架无法正确解析</td>
+</tr>
+<tr>
+<td>训练接口</td>
+<td>State/Action 字段与模型输入输出定义是否一致</td>
+<td>训练与推理使用不同字段映射或统计量</td>
+</tr>
+</tbody>
+</table>
+<p>工程实践中有几项判断尤其重要：</p>
+<ol>
+<li><strong>格式合法不代表语义正确。</strong> 文件能够加载、张量形状正确，只能说明结构检查通过，不能证明动作含义、坐标系和时间关系正确。</li>
+<li><strong>维度相同不代表字段同构。</strong> State 和 Action 应分别读取 Schema；不能默认同一维度在不同任务包中表示同一个物理量。</li>
+<li><strong>缺失不等于数值为零。</strong> 若某个任务包缺少部分动作维度，应使用明确的字段映射和有效性掩码；只有确认是严格子集时，才考虑在统一接口下填充，并保证缺失维不参与监督。</li>
+<li><strong>四元数模长正常不代表顺序正确。</strong> 模长检查只能验证单位四元数性质，不能替代字段说明和姿态交叉验证。</li>
+<li><strong>FK 重算不是无条件替换原始位姿。</strong> 运动学模型、零位、标定和 TCP 都会影响计算结果，需要与原始记录和画面共同验证。</li>
+<li><strong>数据统计量需要跟随训练配置管理。</strong> 数据集统计、训练归一化统计和推理反归一化统计必须明确对应关系，不能混用。</li>
+</ol>
+<p>从数据工程角度看，真正可训练的数据并不是“文件格式转换完成”的数据，而是字段含义、物理单位、坐标系、时间关系和任务目标都能够被明确解释，并且与下游模型接口一致的数据。</p>
+<hr>
+<h2 id="10-延伸资料">10. 延伸资料</h2>
+<h3 id="10-1-研究论文与数据集">10.1 研究论文与数据集</h3>
+<ol>
+<li>
+<p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2403.12945">DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset</a><br>
+介绍大规模真实机器人操作数据集的采集方案、场景覆盖和数据组织方式。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2607.24744">Data Pyramid for Embodied Manipulation: A Survey</a><br>
+从数据金字塔角度讨论具身操作数据的来源、质量、多样性和配比问题。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2503.06669">AgiBot World: A Large-scale Manipulation Dataset</a><br>
+介绍大规模真实机器人操作数据的采集与数据集组织方式。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://huggingface.co/docs/lerobot">LeRobot 官方文档</a><br>
+LeRobot 数据集结构、版本和读取接口的官方资料。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://agibot-world.com">AgiBot World 官网</a><br>
+可查看公开数据集与相关轨迹信息。</p>
+</li>
+</ol>
+<h3 id="10-2-视频与访谈">10.2 视频与访谈</h3>
+<ol>
+<li>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1F8taeDEFP">具身智能技术路线详细讲解！大白话具身智能！</a> — ZOMI酱。<br>
+介绍具身智能的基本概念与技术路线。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1WLgQz8Enk">机器人泡沫了吗？和10亿美金创始人聊：资本轰炸下的具身智能真相</a> — 张小珺商业访谈录。<br>
+访谈中讨论了具身智能的数据采集困境与合成数据。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1sLX9B4EqD">【数据的综述】和谢晨聊，新时代的石油、历史、版图、数据金字塔、定价与 Recipe</a> — 张小珺商业访谈录。<br>
+讨论数据金字塔、数据价值与数据定价。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://www.dwarkesh.com/p/sergey-levine">Dwarkesh Podcast：Sergey Levine — Fully autonomous robots are much closer than you think</a><br>
+从机器人模型研发角度讨论数据飞轮和自主机器人发展。</p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://podcasts.apple.com/cn/podcast/id1634356920?i=1000714091299">张小珺·商业访谈录 106 期 × 王鹤</a><br>
+访谈音频版本，涉及具身智能发展脉络与数据路线。</p>
+</li>
+</ol>
+<hr>
+<h2 id="11-术语表">11. 术语表</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embodied AI</td>
+<td>具身智能，通过身体与环境进行感知和动作交互的智能系统</td>
+</tr>
+<tr>
+<td>Episode</td>
+<td>一次相对完整的任务执行过程对应的操作记录</td>
+</tr>
+<tr>
+<td>Dataset</td>
+<td>数据集，由多条经过组织的数据样本构成</td>
+</tr>
+<tr>
+<td>Frame / Time step</td>
+<td>Episode 中某个时间点的采样记录</td>
+</tr>
+<tr>
+<td>Observation</td>
+<td>机器人当前获取的视觉、状态或其他传感器观测</td>
+</tr>
+<tr>
+<td>State</td>
+<td>描述机器人或环境当前状态的结构化变量</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>机器人执行或需要学习的控制量</td>
+</tr>
+<tr>
+<td>Teleoperation</td>
+<td>遥操作，通过远程交互设备控制机器人执行动作</td>
+</tr>
+<tr>
+<td>DOF</td>
+<td>Degrees of Freedom，自由度，表示可独立运动的自由变量数量</td>
+</tr>
+<tr>
+<td>FK / IK</td>
+<td>正运动学 / 逆运动学，分别由关节状态计算末端位姿、由目标位姿求解关节配置</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>Tool Center Point，工具中心点，常用于定义末端工具的参考位置</td>
+</tr>
+<tr>
+<td>Quaternion</td>
+<td>四元数，用四个分量表示三维旋转</td>
+</tr>
+<tr>
+<td>Coordinate Frame</td>
+<td>坐标系或参考系，用于定义位置和姿态所依据的空间基准</td>
+</tr>
+<tr>
+<td>Intrinsics / Extrinsics</td>
+<td>相机内参 / 外参，分别描述成像参数和相机相对于外部参考系的位姿</td>
+</tr>
+<tr>
+<td>LeRobot</td>
+<td>面向机器人学习的数据集与工具生态，提供数据组织和读取接口</td>
+</tr>
+<tr>
+<td>RLDS</td>
+<td>Robot Learning Dataset，机器人学习数据组织格式，常见于 Open X-Embodiment</td>
+</tr>
+<tr>
+<td>MCAP</td>
+<td>用于记录和回放多源消息的日志容器格式</td>
+</tr>
+<tr>
+<td>HDF5</td>
+<td>Hierarchical Data Format 5，层级化数据存储格式</td>
+</tr>
+<tr>
+<td>Data Pipeline</td>
+<td>数据管线，将筛选、清洗、转换和交付等处理步骤组织为可重复执行的流程</td>
+</tr>
+<tr>
+<td>Data Flywheel</td>
+<td>数据飞轮，数据采集、模型训练、部署反馈和后续数据改进形成的循环</td>
+</tr>
+<tr>
+<td>VLA</td>
+<td>Vision-Language-Action，视觉—语言—动作模型</td>
+</tr>
+</tbody>
+</table>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://ziyuan0315.github.io">ZI YUAN</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://ziyuan0315.github.io/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/">https://ziyuan0315.github.io/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://ziyuan0315.github.io" target="_blank">ZI YUAN · 机器人 & AI</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/">具身智能</a><a class="post-meta__tags" href="/tags/%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE/">机器人数据</a><a class="post-meta__tags" href="/tags/LeRobot/">LeRobot</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E7%AE%A1%E7%BA%BF/">数据管线</a></div><div class="post-share"><div class="social-share" data-image="/img/ziyuan.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/11/22/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD-06-%E4%BB%8EVLM%E5%88%B0VLA/" title="从 VLM 到 VLA：让模型在环境中完成任务"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">从 VLM 到 VLA：让模型在环境中完成任务</div></div><div class="info-2"><div class="info-item-1">前面介绍 Transformer 时，我们看到，文字可以转换成向量，再通过注意力等运算结合上下文。类似的思路也可以扩展到…</div></div></div></a><a class="pagination-related" href="/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/" title="机器人数据质量治理：从自动质检到可追溯的数据准入"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">机器人数据质量治理：从自动质检到可追溯的数据准入</div></div><div class="info-2"><div class="info-item-1">机器人数据进入模型训练之前，需要经过质量检查、异常处置、任务标注和数据集筛选。这个过程并不是简单地删除异常文件，而是要判断一条数据在结构、时…</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/22/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD-06-%E4%BB%8EVLM%E5%88%B0VLA/" title="从 VLM 到 VLA：让模型在环境中完成任务"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-22</div><div class="info-item-2">从 VLM 到 VLA：让模型在环境中完成任务</div></div><div class="info-2"><div class="info-item-1">前面介绍 Transformer 时，我们看到，文字可以转换成向量，再通过注意力等运算结合上下文。类似的思路也可以扩展到…</div></div></div></a><a class="pagination-related" href="/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/" title="机器人数据质量治理：从自动质检到可追溯的数据准入"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">机器人数据质量治理：从自动质检到可追溯的数据准入</div></div><div class="info-2"><div class="info-item-1">机器人数据进入模型训练之前，需要经过质量检查、异常处置、任务标注和数据集筛选。这个过程并不是简单地删除异常文件，而是要判断一条数据在结构、时…</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/ziyuan.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">ZI YUAN</div><div class="author-info-description">机器人运动学、人工智能、Python 与 Linux 的学习笔记与实践记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">38</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">59</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/ziyuan0315/ziyuan0315.github.io" target="_blank" title="Github"><i class="fab fa-github" style="color: #hdhfbb;"></i></a><a class="social-icon" href="/songziyuan666@126.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #000000;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">1.</span> <span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E8%AF%8D"><span class="toc-number">2.</span> <span class="toc-text">关键词</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E4%B8%8E%E8%BA%AB%E4%BD%93%E7%BB%8F%E9%AA%8C"><span class="toc-number">3.</span> <span class="toc-text">1. 具身智能与身体经验</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-number">3.1.</span> <span class="toc-text">1.1 具身智能的基本概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-Episode-%E4%B8%8E%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-number">3.2.</span> <span class="toc-text">1.2 Episode 与数据集</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%85%B7%E8%BA%AB%E6%95%B0%E6%8D%AE%E4%B8%BA%E4%BD%95%E6%88%90%E4%B8%BA%E4%BE%9B%E7%BB%99%E7%93%B6%E9%A2%88"><span class="toc-number">4.</span> <span class="toc-text">2. 具身数据为何成为供给瓶颈</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%BA%92%E8%81%94%E7%BD%91%E6%95%B0%E6%8D%AE%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E7%9A%84%E7%94%9F%E4%BA%A7%E6%96%B9%E5%BC%8F"><span class="toc-number">4.1.</span> <span class="toc-text">2.1 互联网数据与机器人数据的生产方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E9%87%87%E9%9B%86%E8%A7%84%E6%A8%A1%E4%B8%8E%E5%8D%95%E6%9D%A1%E6%95%B0%E6%8D%AE%E6%97%B6%E9%95%BF"><span class="toc-number">4.2.</span> <span class="toc-text">2.2 采集规模与单条数据时长</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%85%B7%E8%BA%AB%E6%95%B0%E6%8D%AE%E6%9D%A5%E6%BA%90%E4%B8%8E%E6%95%B0%E6%8D%AE%E9%87%91%E5%AD%97%E5%A1%94"><span class="toc-number">5.</span> <span class="toc-text">3. 具身数据来源与数据金字塔</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%85%B8%E5%9E%8B%E5%85%AC%E5%BC%80%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-number">5.1.</span> <span class="toc-text">3.1 典型公开数据集</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E7%9A%84%E5%9F%BA%E6%9C%AC%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84"><span class="toc-number">6.</span> <span class="toc-text">4. 机器人数据的基本组织结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-Dataset%E3%80%81Episode-%E4%B8%8E-Frame"><span class="toc-number">6.1.</span> <span class="toc-text">4.1 Dataset、Episode 与 Frame</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-Observation%E3%80%81State-%E4%B8%8E-Action"><span class="toc-number">6.2.</span> <span class="toc-text">4.2 Observation、State 与 Action</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-PushT-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E7%A4%BA%E4%BE%8B"><span class="toc-number">6.3.</span> <span class="toc-text">4.3 PushT 数据结构示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E6%97%B6%E9%97%B4%E6%88%B3%E4%B8%8E%E5%A4%9A%E6%A8%A1%E6%80%81%E5%AF%B9%E9%BD%90"><span class="toc-number">6.4.</span> <span class="toc-text">4.4 时间戳与多模态对齐</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E7%9C%9F%E6%9C%BA%E6%95%B0%E6%8D%AE%E4%B8%AD%E7%9A%84%E7%8A%B6%E6%80%81%E4%B8%8E%E5%8A%A8%E4%BD%9C%E8%AF%AD%E4%B9%89"><span class="toc-number">7.</span> <span class="toc-text">5. 真机数据中的状态与动作语义</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E8%87%AA%E7%94%B1%E5%BA%A6%E3%80%81%E5%85%B3%E8%8A%82%E7%A9%BA%E9%97%B4%E4%B8%8E%E6%9C%AB%E7%AB%AF%E4%BD%8D%E5%A7%BF"><span class="toc-number">7.1.</span> <span class="toc-text">5.1 自由度、关节空间与末端位姿</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E6%9C%AB%E7%AB%AF%E6%9C%9D%E5%90%91%EF%BC%9A%E6%AC%A7%E6%8B%89%E8%A7%92%E4%B8%8E%E5%9B%9B%E5%85%83%E6%95%B0"><span class="toc-number">7.2.</span> <span class="toc-text">5.2 末端朝向：欧拉角与四元数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%9D%90%E6%A0%87%E7%B3%BB%E4%B8%8E%E7%9B%B8%E6%9C%BA%E5%8F%82%E6%95%B0"><span class="toc-number">7.3.</span> <span class="toc-text">5.3 坐标系与相机参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-%E5%8E%9F%E5%A7%8B%E6%9C%AB%E7%AB%AF%E4%BD%8D%E5%A7%BF%E4%B8%8E-FK-%E9%87%8D%E7%AE%97"><span class="toc-number">7.4.</span> <span class="toc-text">5.4 原始末端位姿与 FK 重算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-5-State-%E4%B8%8E-Action-%E7%9A%84-Schema-%E5%BF%85%E9%A1%BB%E5%88%86%E5%88%AB%E5%AE%9A%E4%B9%89"><span class="toc-number">7.5.</span> <span class="toc-text">5.5 State 与 Action 的 Schema 必须分别定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-6-%E5%8D%95%E4%BD%8D%E4%B8%8E%E5%A4%B9%E7%88%AA%E8%AF%AD%E4%B9%89"><span class="toc-number">7.6.</span> <span class="toc-text">5.6 单位与夹爪语义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-7-G2-%E9%AB%98%E7%BB%B4-State-%E7%9A%84%E5%AD%97%E6%AE%B5%E7%BB%84%E7%BB%87%E7%A4%BA%E4%BE%8B"><span class="toc-number">7.7.</span> <span class="toc-text">5.7 G2 高维 State 的字段组织示例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E4%BB%8E%E5%8E%9F%E5%A7%8B%E8%AE%B0%E5%BD%95%E5%88%B0%E5%8F%AF%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E6%A0%BC%E5%BC%8F%E4%B8%8E%E5%AD%98%E5%82%A8"><span class="toc-number">8.</span> <span class="toc-text">6. 从原始记录到可训练数据：格式与存储</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%8E%9F%E5%A7%8B%E6%97%A5%E5%BF%97%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F"><span class="toc-number">8.1.</span> <span class="toc-text">6.1 原始日志与训练数据格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-LeRobot-%E6%95%B0%E6%8D%AE%E9%9B%86%E7%9A%84%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84"><span class="toc-number">8.2.</span> <span class="toc-text">6.2 LeRobot 数据集的目录结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-LeRobot-%E6%A0%BC%E5%BC%8F%E7%89%88%E6%9C%AC"><span class="toc-number">8.3.</span> <span class="toc-text">6.3 LeRobot 格式版本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-4-%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F%E6%AD%A3%E7%A1%AE%E4%B8%8D%E7%AD%89%E4%BA%8E%E8%AF%AD%E4%B9%89%E6%AD%A3%E7%A1%AE"><span class="toc-number">8.4.</span> <span class="toc-text">6.4 数据格式正确不等于语义正确</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-5-%E6%95%B0%E6%8D%AE%E7%BB%9F%E8%AE%A1%E4%B8%8E%E6%A8%A1%E5%9E%8B%E5%BD%92%E4%B8%80%E5%8C%96%E7%BB%9F%E8%AE%A1"><span class="toc-number">8.5.</span> <span class="toc-text">6.5 数据统计与模型归一化统计</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%95%B0%E6%8D%AE%E5%B7%A5%E7%A8%8B%E5%B2%97%E4%BD%8D%E4%B8%8E%E8%81%8C%E8%B4%A3%E5%88%86%E5%B7%A5"><span class="toc-number">9.</span> <span class="toc-text">7. 数据工程岗位与职责分工</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E5%B2%97%E4%BD%8D"><span class="toc-number">9.1.</span> <span class="toc-text">7.1 数据采集岗位</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E6%95%B0%E6%8D%AE%E5%B7%A5%E7%A8%8B%E4%B8%8E%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6%E5%B2%97%E4%BD%8D"><span class="toc-number">9.2.</span> <span class="toc-text">7.2 数据工程与质量控制岗位</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E6%95%B0%E6%8D%AE%E7%AE%97%E6%B3%95%E4%B8%8E%E9%97%AD%E7%8E%AF%E7%A0%94%E5%8F%91%E5%B2%97%E4%BD%8D"><span class="toc-number">9.3.</span> <span class="toc-text">7.3 数据算法与闭环研发岗位</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-%E6%8B%9B%E8%81%98%E4%BF%A1%E6%81%AF%E7%9A%84%E8%AF%86%E5%88%AB%E6%96%B9%E5%BC%8F"><span class="toc-number">9.4.</span> <span class="toc-text">7.4 招聘信息的识别方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-5-%E5%B2%97%E4%BD%8D%E8%83%BD%E5%8A%9B%E7%9A%84%E9%80%92%E8%BF%9B%E5%85%B3%E7%B3%BB"><span class="toc-number">9.5.</span> <span class="toc-text">7.5 岗位能力的递进关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-6-%E6%95%B0%E6%8D%AE%E5%B2%97%E4%BD%8D%E7%9A%84%E5%85%B8%E5%9E%8B%E4%BA%A4%E4%BB%98%E7%89%A9"><span class="toc-number">9.6.</span> <span class="toc-text">7.6 数据岗位的典型交付物</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E6%95%B0%E6%8D%AE%E9%97%AD%E7%8E%AF%EF%BC%9A%E4%BB%8E%E7%9C%9F%E5%AE%9E%E4%BB%BB%E5%8A%A1%E5%88%B0%E6%A8%A1%E5%9E%8B%E6%94%B9%E8%BF%9B"><span class="toc-number">10.</span> <span class="toc-text">8. 数据闭环：从真实任务到模型改进</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5%E4%B8%AD%E7%9A%84%E5%85%B3%E9%94%AE%E5%88%A4%E6%96%AD"><span class="toc-number">11.</span> <span class="toc-text">9. 工程实践中的关键判断</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E5%BB%B6%E4%BC%B8%E8%B5%84%E6%96%99"><span class="toc-number">12.</span> <span class="toc-text">10. 延伸资料</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#10-1-%E7%A0%94%E7%A9%B6%E8%AE%BA%E6%96%87%E4%B8%8E%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-number">12.1.</span> <span class="toc-text">10.1 研究论文与数据集</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-2-%E8%A7%86%E9%A2%91%E4%B8%8E%E8%AE%BF%E8%B0%88"><span class="toc-number">12.2.</span> <span class="toc-text">10.2 视频与访谈</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#11-%E6%9C%AF%E8%AF%AD%E8%A1%A8"><span class="toc-number">13.</span> <span class="toc-text">11. 术语表</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-05-%E7%9C%9F%E6%9C%BA%E6%95%B0%E6%8D%AE%E9%97%AD%E7%8E%AF/" title="机器人基础笔记 05：真机数据闭环——从遥操作采集到 VLA 部署">机器人基础笔记 05：真机数据闭环——从遥操作采集到 VLA 部署</a><time datetime="2026-12-01T02:00:00.000Z" title="发表于 2026-12-01 10:00:00">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-04-VLA%E8%AE%AD%E7%BB%83%E4%B8%8E%E4%BB%BF%E7%9C%9F%E8%AF%84%E6%B5%8B/" title="机器人基础笔记 04：VLA 训练与仿真评测——从数据采样到失败回流">机器人基础笔记 04：VLA 训练与仿真评测——从数据采样到失败回流</a><time datetime="2026-11-30T02:00:00.000Z" title="发表于 2026-11-30 10:00:00">2026-11-30</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/29/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-03-VLA%E4%B8%8E%CF%800.5%E6%95%B0%E6%8D%AE%E6%B5%81/" title="VLA 与 π₀.₅：数据如何进入模型，又如何变成机器人动作">VLA 与 π₀.₅：数据如何进入模型，又如何变成机器人动作</a><time datetime="2026-11-29T02:00:00.000Z" title="发表于 2026-11-29 10:00:00">2026-11-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/28/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-02-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E6%B2%BB%E7%90%86/" title="机器人数据质量治理：从自动质检到可追溯的数据准入">机器人数据质量治理：从自动质检到可追溯的数据准入</a><time datetime="2026-11-28T02:00:00.000Z" title="发表于 2026-11-28 10:00:00">2026-11-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/27/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD-01-%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80/" title="具身智能与机器人数据基础：从数据来源到可训练的数据结构">具身智能与机器人数据基础：从数据来源到可训练的数据结构</a><time datetime="2026-11-27T02:00:00.000Z" title="发表于 2026-11-27 10:00:00">2026-11-27</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/banner_sub.png);"><div id="footer-wrap"><div class="copyright">&copy;2019 - 2026 By ZI YUAN</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.3</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
