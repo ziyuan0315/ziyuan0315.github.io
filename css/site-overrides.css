@@ -1,0 +1,36 @@
+/* Optional responsive overrides for the five embodied-AI notes.
+   Merge into the Hexo theme custom CSS after checking for selector conflicts. */
+
+/* Display math: preserve the equation and allow horizontal scrolling on narrow screens. */
+.post-content .katex-block,
+.post-content .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.post-content .katex-display {
+  padding: 0.65em 0;
+}
+
+/* Article figures */
+.post-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+}
+
+/* Tables should scroll instead of being compressed until unreadable. */
+.post-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* Keep code blocks readable on narrow screens. */
+.post-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
